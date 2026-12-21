@@ -60,6 +60,7 @@
         <li><a href="#about" class="nav-link" data-section="about">About</a></li>
         <li><a href="#services" class="nav-link" data-section="services">Services</a></li>
         <li><a href="#research" class="nav-link" data-section="research">Research &amp; Thesis</a></li>
+        <li><a href="#sessions" class="nav-link" data-section="sessions">Sessions</a></li>
         <li><a href="#stack" class="nav-link" data-section="stack">Technologies</a></li>
         <li><a href="#roadmap" class="nav-link" data-section="roadmap">Roadmap</a></li>
         <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
@@ -84,6 +85,7 @@
         <li><a href="#about" class="mobile-link">About</a></li>
         <li><a href="#services" class="mobile-link">Services</a></li>
         <li><a href="#research" class="mobile-link">Research &amp; Thesis</a></li>
+        <li><a href="#sessions" class="mobile-link">Sessions</a></li>
         <li><a href="#stack" class="mobile-link">Technologies</a></li>
         <li><a href="#roadmap" class="mobile-link">Roadmap</a></li>
         <li><a href="#contact" class="mobile-link">Contact</a></li>
@@ -949,6 +951,49 @@
   </section>
 
   <!-- ═══════════════════════════════════════════ -->
+  <!--  SESSIONS — WORKSHOPS & EVENTS              -->
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="sessions" class="section sessions-section" aria-label="Sessions, Workshops and Events">
+    <div class="sessions-aurora" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-header scroll-reveal">
+        <div class="section-tag"><i class="fas fa-chalkboard-user"></i> Community &amp; Training</div>
+        <h2 class="section-headline centered">Sessions, Workshops<br><span class="text-accent">&amp; Events</span></h2>
+        <p class="section-desc centered">Highlights from hands-on workshops, technical bootcamps, seminars, and industry events conducted by EthicsBids Technologies.</p>
+      </div>
+
+      <div class="sessions-toolbar scroll-reveal">
+        <div class="pricing-tabs sessions-tabs" role="tablist" aria-label="Session categories">
+          <button type="button" class="session-tab active" data-session-filter="all" role="tab" aria-selected="true">
+            <i class="fas fa-border-all"></i> All
+          </button>
+          <button type="button" class="session-tab" data-session-filter="Workshop" role="tab" aria-selected="false">
+            <i class="fas fa-laptop-code"></i> Workshops
+          </button>
+          <button type="button" class="session-tab" data-session-filter="Bootcamp" role="tab" aria-selected="false">
+            <i class="fas fa-rocket"></i> Bootcamps
+          </button>
+          <button type="button" class="session-tab" data-session-filter="Seminar" role="tab" aria-selected="false">
+            <i class="fas fa-microphone-lines"></i> Seminars
+          </button>
+          <button type="button" class="session-tab" data-session-filter="Event" role="tab" aria-selected="false">
+            <i class="fas fa-calendar-star"></i> Events
+          </button>
+        </div>
+
+        <a href="admin.html" class="btn btn-ghost btn-sm magnetic-btn sessions-admin-link" title="Open Admin Portal to add or edit sessions">
+          <i class="fas fa-sliders"></i>
+          <span>Manage Sessions</span>
+        </a>
+      </div>
+
+      <div class="sessions-grid" id="sessionsGrid" aria-live="polite">
+        <!-- Dynamically populated by script.js from EthicBidsSessions -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
   <!--  INDUSTRIES                                 -->
   <!-- ═══════════════════════════════════════════ -->
   <section id="industries" class="section industries-section" aria-label="Industries We Serve">
@@ -1373,9 +1418,11 @@
             <li><a href="#about">About</a></li>
             <li><a href="#services">Services</a></li>
             <li><a href="#research">Research &amp; Thesis</a></li>
+            <li><a href="#sessions">Sessions</a></li>
             <li><a href="#stack">Technologies</a></li>
             <li><a href="#roadmap">Roadmap</a></li>
             <li><a href="#contact">Contact</a></li>
+            <li><a href="admin.html">Admin Portal</a></li>
           </ul>
         </nav>
 
@@ -1483,11 +1530,39 @@
     </div>
   </div>
 
+  <!-- Session Detail Modal -->
+  <div id="sessionModal" class="qr-modal session-modal" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle" aria-hidden="true">
+    <div class="qr-modal-backdrop" id="sessionModalBackdrop"></div>
+    <div class="session-modal-card glass-card">
+      <button class="qr-modal-close" id="sessionModalClose" aria-label="Close session details">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="session-modal-media" id="sessionModalMedia"></div>
+      <div class="session-modal-body">
+        <div class="session-modal-meta">
+          <span class="session-cat-badge" id="sessionModalCategory">Workshop</span>
+          <span class="session-meta-item" id="sessionModalDate"><i class="fas fa-calendar"></i> <span></span></span>
+          <span class="session-meta-item" id="sessionModalLocation"><i class="fas fa-location-dot"></i> <span></span></span>
+          <span class="session-meta-item" id="sessionModalAttendees"><i class="fas fa-users"></i> <span></span></span>
+        </div>
+        <h3 id="sessionModalTitle">Session Title</h3>
+        <p id="sessionModalDesc" class="session-modal-desc"></p>
+        <div class="session-modal-actions">
+          <a href="#contact" id="sessionModalBookBtn" class="btn btn-primary magnetic-btn">
+            <i class="fas fa-calendar-check"></i>
+            <span>Request Similar Session</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Back to Top -->
   <button id="backToTop" class="back-to-top" aria-label="Back to top">
     <i class="fas fa-chevron-up" aria-hidden="true"></i>
   </button>
 
+  <script src="sessions-data.js"></script>
   <script src="script.js"></script>
 </body>
 

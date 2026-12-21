@@ -816,5 +816,172 @@ window.addEventListener('scroll', () => {
   });
 })();
 
+/* ═══════════════════════════════════════════════════════
+   23. SESSIONS (WORKSHOPS & EVENTS) RENDERER & MODAL
+   ═══════════════════════════════════════════════════════ */
+(function initSessionsSection() {
+  const grid = $('#sessionsGrid');
+  const tabs = $$('.session-tab');
+  const modal = $('#sessionModal');
+  const modalClose = $('#sessionModalClose');
+  const modalBackdrop = $('#sessionModalBackdrop');
+  const modalBookBtn = $('#sessionModalBookBtn');
+  if (!grid || !window.EthicBidsSessions) return;
+
+  let activeFilter = 'all';
+
+  function formatDate(dateStr) {
+    if (!dateStr) return 'Recent';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function openSessionModal(session) {
+    if (!modal) return;
+    const mediaEl = $('#sessionModalMedia');
+    const catEl = $('#sessionModalCategory');
+    const dateEl = $('#sessionModalDate span');
+    const locEl = $('#sessionModalLocation span');
+    const attEl = $('#sessionModalAttendees span');
+    const titleEl = $('#sessionModalTitle');
+    const descEl = $('#sessionModalDesc');
+
+    if (mediaEl) {
+      if (session.image) {
+        mediaEl.innerHTML = `<img src="${escapeHtml(session.image)}" alt="${escapeHtml(session.title)}">`;
+      } else {
+        mediaEl.innerHTML = `<div class="session-card-placeholder" style="padding:48px 0;"><i class="fas fa-chalkboard-user"></i></div>`;
+      }
+    }
+    if (catEl) catEl.textContent = session.category || 'Session';
+    if (dateEl) dateEl.textContent = formatDate(session.date);
+    if (locEl) locEl.textContent = session.location || 'EthicsBids';
+    if (attEl) {
+      const attWrap = $('#sessionModalAttendees');
+      if (session.attendees) {
+        attEl.textContent = session.attendees;
+        if (attWrap) attWrap.style.display = 'inline-flex';
+      } else if (attWrap) {
+        attWrap.style.display = 'none';
+      }
+    }
+    if (titleEl) titleEl.textContent = session.title;
+    if (descEl) descEl.textContent = session.description;
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (modalClose) modalClose.focus();
+  }
+
+  function closeSessionModal() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  if (modalClose) modalClose.addEventListener('click', closeSessionModal);
+  if (modalBackdrop) modalBackdrop.addEventListener('click', closeSessionModal);
+  if (modalBookBtn) modalBookBtn.addEventListener('click', closeSessionModal);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
+      closeSessionModal();
+    }
+  });
+
+  function renderSessions() {
+    const allSessions = window.EthicBidsSessions.getAll()
+      .slice()
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    const filtered = activeFilter === 'all'
+      ? allSessions
+      : allSessions.filter(s => (s.category || '').toLowerCase() === activeFilter.toLowerCase());
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div class="sessions-empty glass-card">
+          <i class="fas fa-calendar-xmark"></i>
+          <h3>No sessions in this category yet</h3>
+          <p style="margin-top:6px;font-size:0.85rem;">Use the <strong>Manage Sessions</strong> button above to post workshops, seminars, or events.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(session => {
+      const mediaHtml = session.image
+        ? `<img src="${escapeHtml(session.image)}" alt="${escapeHtml(session.title)}" loading="lazy">`
+        : `<div class="session-card-placeholder"><i class="fas fa-chalkboard-user"></i></div>`;
+
+      return `
+        <article class="session-card glass-card" data-session-id="${escapeHtml(session.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHtml(session.title)}">
+          <div class="session-card-media">
+            ${mediaHtml}
+            <span class="session-cat-badge">${escapeHtml(session.category || 'Session')}</span>
+          </div>
+          <div class="session-card-body">
+            <div class="session-card-meta">
+              <span><i class="fas fa-calendar"></i> ${escapeHtml(formatDate(session.date))}</span>
+              ${session.location ? `<span><i class="fas fa-location-dot"></i> ${escapeHtml(session.location)}</span>` : ''}
+            </div>
+            <h3>${escapeHtml(session.title)}</h3>
+            <p class="session-card-desc">${escapeHtml(session.description)}</p>
+            <div class="session-card-footer">
+              <span>${session.attendees ? escapeHtml(session.attendees) : 'EthicsBids Event'}</span>
+              <span>View Details <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    $$('.session-card', grid).forEach(card => {
+      const openHandler = () => {
+        const id = card.dataset.sessionId;
+        const found = allSessions.find(s => s.id === id);
+        if (found) openSessionModal(found);
+      };
+      card.addEventListener('click', openHandler);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openHandler();
+        }
+      });
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      activeFilter = tab.dataset.sessionFilter || 'all';
+      renderSessions();
+    });
+  });
+
+  // Sync if updated from admin.html in another tab
+  window.addEventListener('storage', e => {
+    if (e.key === window.ETHICBIDS_SESSIONS_KEY) renderSessions();
+  });
+
+  renderSessions();
+})();
+
 console.log('%cEthicsBids Technologies', 'font-size:16px;font-weight:bold;color:#00BFFF;');
 console.log('%cWhere Ethics Meets Technology', 'font-size:11px;color:#888;');

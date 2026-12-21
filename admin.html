@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — EthicsBids Technologies</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      cursor: auto !important;
+      min-height: 100vh;
+      background: var(--bg-0);
+    }
+    .admin-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 5, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .admin-nav-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--container-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--white);
+    }
+    .admin-brand img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: invert(1) brightness(1.1);
+    }
+    .admin-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(0, 255, 229, 0.12);
+      border: 1px solid rgba(0, 255, 229, 0.3);
+      color: var(--cyan);
+    }
+    .admin-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Login Gate */
+    .admin-login-wrap {
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .admin-login-card {
+      max-width: 420px;
+      width: 100%;
+      padding: 40px 32px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .admin-login-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: rgba(0, 191, 255, 0.1);
+      border: 1px solid rgba(0, 191, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--cyan);
+      margin: 0 auto 20px;
+    }
+    .admin-login-card h1 {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .admin-login-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .admin-hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: rgba(232, 232, 232, 0.4);
+    }
+    .admin-hint code {
+      color: var(--cyan);
+      background: rgba(0, 255, 229, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Dashboard */
+    .admin-main {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 40px var(--container-pad) 80px;
+    }
+    .admin-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .admin-header h1 {
+      font-family: var(--font-head);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+    }
+    .admin-header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .admin-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .admin-panel {
+      padding: 28px;
+      border-radius: var(--radius-lg);
+    }
+    .admin-panel h2 {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-panel h2 i {
+      color: var(--cyan);
+    }
+
+    /* Image Upload Dropzone */
+    .upload-zone {
+      border: 1.5px dashed rgba(0, 191, 255, 0.35);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(0, 191, 255, 0.03);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--cyan);
+      background: rgba(0, 255, 229, 0.06);
+    }
+    .upload-zone i {
+      font-size: 1.6rem;
+      color: var(--blue);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .upload-zone p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .upload-preview {
+      margin-top: 12px;
+      position: relative;
+      display: none;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .upload-preview.visible {
+      display: block;
+    }
+    .upload-preview img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+    .upload-remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(5, 5, 5, 0.85);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 107, 107, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Existing Sessions List */
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .admin-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      align-items: center;
+      transition: border-color var(--transition-fast);
+    }
+    .admin-item:hover {
+      border-color: rgba(0, 191, 255, 0.25);
+    }
+    .admin-item-thumb {
+      width: 84px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(0, 191, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .admin-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .admin-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .admin-item-info h3 {
+      font-family: var(--font-head);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .admin-item-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-item-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .icon-btn:hover {
+      color: var(--cyan);
+      border-color: var(--cyan);
+      background: rgba(0, 255, 229, 0.08);
+    }
+    .icon-btn.danger:hover {
+      color: #ff6b6b;
+      border-color: #ff6b6b;
+      background: rgba(255, 75, 75, 0.1);
+    }
+
+    @media (max-width: 960px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .admin-item { flex-direction: column; align-items: flex-start; }
+      .admin-item-thumb { width: 100%; height: 140px; }
+      .admin-item-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Bar -->
+  <header class="admin-nav">
+    <div class="admin-nav-inner">
+      <a href="index.html" class="admin-brand">
+        <img src="images/logo.png" alt="EthicsBids">
+        <span>EthicsBids</span>
+        <span class="admin-badge">Admin Portal</span>
+      </a>
+      <div class="admin-nav-actions">
+        <a href="index.html#sessions" class="btn btn-ghost btn-sm">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+          <span>View Live Sessions</span>
+        </a>
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Gate -->
+  <section id="loginGate" class="admin-login-wrap">
+    <div class="admin-login-card glass-card">
+      <div class="admin-login-icon"><i class="fas fa-shield-halved"></i></div>
+      <h1>Admin Access</h1>
+      <p>Sign in to post new workshops, seminars, bootcamps, and event photos to the EthicsBids website.</p>
+      <form id="loginForm" class="contact-form">
+        <div class="form-group" style="text-align:left;">
+          <label for="adminPasscode">Admin Passcode</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="adminPasscode" class="form-input" placeholder="Enter passcode" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary form-submit-btn">
+          <span>Unlock Admin Portal</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+        <div id="loginError" class="form-status error"></div>
+      </form>
+      <p class="admin-hint">Default passcode: <code>ethicbids2026</code></p>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <main id="adminDashboard" class="admin-main" style="display:none;">
+    <div class="admin-header">
+      <div>
+        <h1>Manage Sessions &amp; Events</h1>
+        <p>Add, edit, or remove workshops, seminars, bootcamps, and event photos. Changes sync immediately to the homepage.</p>
+      </div>
+      <div class="admin-tools">
+        <button type="button" id="exportBtn" class="btn btn-ghost btn-sm">
+          <i class="fas fa-download"></i>
+          <span>Export JSON</span>
+        </button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+          <i class="fas fa-upload"></i>
+          <span>Import JSON</span>
+          <input type="file" id="importInput" accept="application/json" hidden>
+        </label>
+        <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">
+          <i class="fas fa-rotate-left"></i>
+          <span>Reset Defaults</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Add / Edit Form -->
+      <div class="admin-panel glass-card">
+        <h2><i class="fas fa-plus-circle"></i> <span id="formHeading">Post New Session</span></h2>
+        <form id="sessionForm" class="contact-form">
+          <input type="hidden" id="sessionId">
+
+          <div class="form-group">
+            <label for="sessionTitle">Session / Event Title <span class="required">*</span></label>
+            <div class="input-wrap">
+              <i class="fas fa-heading input-icon"></i>
+              <input type="text" id="sessionTitle" class="form-input" placeholder="e.g. Cybersecurity & Ethical Hacking Workshop" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sessionCategory">Category <span class="required">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-tag input-icon"></i>
+                <select id="sessionCategory" class="form-input form-select" required>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Bootcamp">Bootcamp</option>
+                  <option value="Seminar">Seminar</option>
+                  <option value="Event">Event</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sessionDate">Date <span class="required">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-calendar input-icon"></i>
+                <input type="date" id="sessionDate" class="form-input" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sessionLocation">Institution / Location <span class="required">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-location-dot input-icon"></i>
+                <input type="text" id="sessionLocation" class="form-input" placeholder="e.g. Anna University" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sessionAttendees">Attendees / Reach</label>
+              <div class="input-wrap">
+                <i class="fas fa-users input-icon"></i>
+                <input type="text" id="sessionAttendees" class="form-input" placeholder="e.g. 150+ Students">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionDesc">Description <span class="required">*</span></label>
+            <div class="input-wrap textarea-wrap">
+              <i class="fas fa-align-left input-icon"></i>
+              <textarea id="sessionDesc" class="form-input form-textarea" rows="3" placeholder="Describe the topics covered, key takeaways, and highlights..." required></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Session Photo / Poster</label>
+            <div class="upload-zone" id="uploadZone">
+              <i class="fas fa-cloud-arrow-up"></i>
+              <p><strong>Click to upload</strong> or drag &amp; drop an image (PNG, JPG, WebP)</p>
+              <input type="file" id="sessionImageFile" accept="image/*" hidden>
+            </div>
+            <div class="upload-preview" id="uploadPreview">
+              <img id="previewImg" src="" alt="Preview">
+              <button type="button" class="upload-remove-btn" id="removeImgBtn" title="Remove image">
+                <i class="fas fa-xmark"></i>
+              </button>
+            </div>
+            <div class="input-wrap" style="margin-top:8px;">
+              <i class="fas fa-link input-icon"></i>
+              <input type="url" id="sessionImageUrl" class="form-input" placeholder="Or paste an image URL (https://...)">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;">
+              <i class="fas fa-save"></i>
+              <span id="saveBtnText">Publish Session</span>
+            </button>
+            <button type="button" id="cancelEditBtn" class="btn btn-ghost" style="display:none;">
+              Cancel
+            </button>
+          </div>
+          <div id="adminStatus" class="form-status"></div>
+        </form>
+      </div>
+
+      <!-- Existing Sessions List -->
+      <div class="admin-panel glass-card">
+        <h2><i class="fas fa-list-check"></i> Published Sessions (<span id="sessionCount">0</span>)</h2>
+        <div id="adminSessionsList" class="admin-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="sessions-data.js"></script>
+  <script>
+    'use strict';
+
+    const ADMIN_PASSCODE = 'ethicbids2026';
+    const AUTH_KEY = 'ethicbids_admin_auth';
+
+    const loginGate = document.getElementById('loginGate');
+    const adminDashboard = document.getElementById('adminDashboard');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    function setAuthenticated(isAuth) {
+      if (isAuth) {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        loginGate.style.display = 'none';
+        adminDashboard.style.display = 'block';
+        logoutBtn.style.display = 'inline-flex';
+        renderList();
+      } else {
+        sessionStorage.removeItem(AUTH_KEY);
+        loginGate.style.display = 'flex';
+        adminDashboard.style.display = 'none';
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    if (sessionStorage.getItem(AUTH_KEY) === '1') {
+      setAuthenticated(true);
+    }
+
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('adminPasscode').value.trim();
+      if (val === ADMIN_PASSCODE) {
+        loginError.style.display = 'none';
+        setAuthenticated(true);
+      } else {
+        loginError.textContent = 'Incorrect passcode. Please try again.';
+        loginError.style.display = 'block';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => setAuthenticated(false));
+
+    // Form & Image Handling
+    const sessionForm = document.getElementById('sessionForm');
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('sessionImageFile');
+    const uploadPreview = document.getElementById('uploadPreview');
+    const previewImg = document.getElementById('previewImg');
+    const removeImgBtn = document.getElementById('removeImgBtn');
+    const imageUrlInput = document.getElementById('sessionImageUrl');
+    const adminStatus = document.getElementById('adminStatus');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const formHeading = document.getElementById('formHeading');
+    const saveBtnText = document.getElementById('saveBtnText');
+
+    let uploadedDataUrl = '';
+
+    function showStatus(msg, type = 'success') {
+      adminStatus.className = 'form-status ' + type;
+      adminStatus.textContent = msg;
+      setTimeout(() => { adminStatus.className = 'form-status'; }, 3500);
+    }
+
+    function setPreview(src) {
+      if (src) {
+        previewImg.src = src;
+        uploadPreview.classList.add('visible');
+      } else {
+        previewImg.src = '';
+        uploadPreview.classList.remove('visible');
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      try {
+        uploadedDataUrl = await compressImage(file);
+        imageUrlInput.value = '';
+        setPreview(uploadedDataUrl);
+      } catch (err) {
+        showStatus('Could not process image file.', 'error');
+      }
+    }
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files[0]) handleFile(fileInput.files[0]);
+    });
+    removeImgBtn.addEventListener('click', () => {
+      uploadedDataUrl = '';
+      fileInput.value = '';
+      imageUrlInput.value = '';
+      setPreview('');
+    });
+    imageUrlInput.addEventListener('input', () => {
+      if (imageUrlInput.value.trim()) {
+        uploadedDataUrl = '';
+        setPreview(imageUrlInput.value.trim());
+      } else if (!uploadedDataUrl) {
+        setPreview('');
+      }
+    });
+
+    function resetForm() {
+      sessionForm.reset();
+      document.getElementById('sessionId').value = '';
+      uploadedDataUrl = '';
+      setPreview('');
+      cancelEditBtn.style.display = 'none';
+      formHeading.textContent = 'Post New Session';
+      saveBtnText.textContent = 'Publish Session';
+    }
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    sessionForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('sessionId').value;
+      const sessions = window.EthicBidsSessions.getAll();
+      const finalImage = uploadedDataUrl || imageUrlInput.value.trim();
+
+      const item = {
+        id: id || ('sess-' + Date.now()),
+        title: document.getElementById('sessionTitle').value.trim(),
+        category: document.getElementById('sessionCategory').value,
+        date: document.getElementById('sessionDate').value,
+        location: document.getElementById('sessionLocation').value.trim(),
+        attendees: document.getElementById('sessionAttendees').value.trim(),
+        description: document.getElementById('sessionDesc').value.trim(),
+        image: finalImage
+      };
+
+      if (id) {
+        const idx = sessions.findIndex(s => s.id === id);
+        if (idx !== -1) sessions[idx] = item;
+        else sessions.unshift(item);
+        showStatus('Session updated successfully!');
+      } else {
+        sessions.unshift(item);
+        showStatus('New session published!');
+      }
+
+      window.EthicBidsSessions.saveAll(sessions);
+      resetForm();
+      renderList();
+    });
+
+    function renderList() {
+      const list = document.getElementById('adminSessionsList');
+      const countEl = document.getElementById('sessionCount');
+      const sessions = window.EthicBidsSessions.getAll()
+        .slice()
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      countEl.textContent = sessions.length;
+
+      if (!sessions.length) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">No sessions yet. Use the form to post your first workshop or event.</p>';
+        return;
+      }
+
+      list.innerHTML = sessions.map(s => `
+        <div class="admin-item">
+          <div class="admin-item-thumb">
+            ${s.image ? `<img src="${s.image}" alt="">` : '<i class="fas fa-chalkboard-user"></i>'}
+          </div>
+          <div class="admin-item-info">
+            <h3>${s.title}</h3>
+            <div class="admin-item-meta">
+              <span>${s.category}</span>
+              <span>• ${s.date || 'No date'}</span>
+              ${s.location ? `<span>• ${s.location}</span>` : ''}
+            </div>
+          </div>
+          <div class="admin-item-actions">
+            <button type="button" class="icon-btn" data-edit="${s.id}" title="Edit"><i class="fas fa-pen"></i></button>
+            <button type="button" class="icon-btn danger" data-delete="${s.id}" title="Delete"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = sessions.find(x => x.id === btn.dataset.edit);
+          if (!s) return;
+          document.getElementById('sessionId').value = s.id;
+          document.getElementById('sessionTitle').value = s.title;
+          document.getElementById('sessionCategory').value = s.category;
+          document.getElementById('sessionDate').value = s.date;
+          document.getElementById('sessionLocation').value = s.location || '';
+          document.getElementById('sessionAttendees').value = s.attendees || '';
+          document.getElementById('sessionDesc').value = s.description;
+          if (s.image && s.image.startsWith('data:')) {
+            uploadedDataUrl = s.image;
+            imageUrlInput.value = '';
+          } else {
+            uploadedDataUrl = '';
+            imageUrlInput.value = s.image || '';
+          }
+          setPreview(s.image || '');
+          formHeading.textContent = 'Edit Session';
+          saveBtnText.textContent = 'Save Changes';
+          cancelEditBtn.style.display = 'inline-flex';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      list.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!confirm('Delete this session?')) return;
+          const updated = window.EthicBidsSessions.getAll().filter(x => x.id !== btn.dataset.delete);
+          window.EthicBidsSessions.saveAll(updated);
+          renderList();
+          showStatus('Session deleted.');
+        });
+      });
+    }
+
+    // Export / Import / Reset
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const data = JSON.stringify(window.EthicBidsSessions.getAll(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ethicbids-sessions.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          window.EthicBidsSessions.saveAll(parsed);
+          renderList();
+          showStatus('Sessions imported successfully!');
+        } catch (err) {
+          showStatus('Invalid JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Reset all sessions back to the default sample items?')) return;
+      window.EthicBidsSessions.reset();
+      resetForm();
+      renderList();
+      showStatus('Reset to default sessions.');
+    });
+  </script>
+</body>
+
+</html>
