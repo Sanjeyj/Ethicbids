@@ -849,10 +849,12 @@ window.addEventListener('scroll', () => {
       .replace(/"/g, '&quot;');
   }
 
-  function getSessionImages(session) {
-    if (Array.isArray(session.images) && session.images.length) return session.images;
-    if (session.image) return [session.image];
-    return [];
+  function getSessionMedia(session) {
+    const posters = Array.isArray(session.posters) ? session.posters : [];
+    const photos = Array.isArray(session.photos)
+      ? session.photos
+      : (Array.isArray(session.images) ? session.images : (session.image ? [session.image] : []));
+    return { posters, photos, all: [...posters, ...photos] };
   }
 
   function openSessionModal(session) {
@@ -865,15 +867,33 @@ window.addEventListener('scroll', () => {
     const titleEl = $('#sessionModalTitle');
     const descEl = $('#sessionModalDesc');
 
-    const imgs = getSessionImages(session);
+    const media = getSessionMedia(session);
+    let activeTab = 'all';
     let currentIdx = 0;
+
+    function getActiveList() {
+      if (activeTab === 'posters') return media.posters;
+      if (activeTab === 'photos') return media.photos;
+      return media.all;
+    }
 
     function renderGallery() {
       if (!mediaEl) return;
+      const imgs = getActiveList();
+      const showTabs = media.posters.length > 0 && media.photos.length > 0;
+      const tabsHtml = showTabs ? `
+        <div style="display:flex;gap:8px;padding:10px 16px;background:rgba(5,5,5,0.85);border-bottom:1px solid var(--border);">
+          <button type="button" class="session-tab ${activeTab === 'all' ? 'active' : ''}" data-gallery-tab="all" style="padding:5px 12px;font-size:0.75rem;">All (${media.all.length})</button>
+          <button type="button" class="session-tab ${activeTab === 'posters' ? 'active' : ''}" data-gallery-tab="posters" style="padding:5px 12px;font-size:0.75rem;">Event Posters (${media.posters.length})</button>
+          <button type="button" class="session-tab ${activeTab === 'photos' ? 'active' : ''}" data-gallery-tab="photos" style="padding:5px 12px;font-size:0.75rem;">Workshop Photos (${media.photos.length})</button>
+        </div>
+      ` : '';
+
       if (!imgs.length) {
-        mediaEl.innerHTML = `<div class="session-card-placeholder" style="padding:56px 0;"><i class="fas fa-chalkboard-user"></i></div>`;
+        mediaEl.innerHTML = `${tabsHtml}<div class="session-card-placeholder" style="padding:56px 0;"><i class="fas fa-chalkboard-user"></i></div>`;
         return;
       }
+      if (currentIdx >= imgs.length) currentIdx = 0;
       const navHtml = imgs.length > 1 ? `
         <button type="button" class="session-gallery-nav prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button>
         <button type="button" class="session-gallery-nav next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>
@@ -889,6 +909,7 @@ window.addEventListener('scroll', () => {
       ` : '';
 
       mediaEl.innerHTML = `
+        ${tabsHtml}
         <div class="session-gallery-stage">
           <img src="${escapeHtml(imgs[currentIdx])}" alt="${escapeHtml(session.title)}">
           ${navHtml}
@@ -896,6 +917,13 @@ window.addEventListener('scroll', () => {
         ${thumbsHtml}
       `;
 
+      $$('[data-gallery-tab]', mediaEl).forEach(t => {
+        t.addEventListener('click', () => {
+          activeTab = t.dataset.galleryTab;
+          currentIdx = 0;
+          renderGallery();
+        });
+      });
       const prevBtn = $('.session-gallery-nav.prev', mediaEl);
       const nextBtn = $('.session-gallery-nav.next', mediaEl);
       if (prevBtn) prevBtn.addEventListener('click', () => {
@@ -973,8 +1001,9 @@ window.addEventListener('scroll', () => {
     }
 
     grid.innerHTML = filtered.map(session => {
-      const imgs = getSessionImages(session);
-      const cover = imgs[0] || '';
+      const media = getSessionMedia(session);
+      const imgs = media.all;
+      const cover = media.posters[0] || media.photos[0] || '';
       const mediaHtml = cover
         ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(session.title)}" loading="lazy">`
         : `<div class="session-card-placeholder"><i class="fas fa-chalkboard-user"></i></div>`;

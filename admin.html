@@ -625,20 +625,39 @@
           </div>
 
           <div class="form-group">
-            <label>Session Photos / Posters (Multiple allowed)</label>
+            <label><i class="fas fa-image" style="color:var(--cyan);"></i> Event Poster(s)</label>
+            <div class="upload-zone" id="posterUploadZone">
+              <i class="fas fa-file-image"></i>
+              <p><strong>Upload Event Poster(s)</strong> or drag &amp; drop (PNG, JPG, WebP)</p>
+              <input type="file" id="sessionPosterFile" accept="image/*" multiple hidden>
+            </div>
+            <div class="upload-preview-grid" id="posterPreviewGrid"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <div class="input-wrap" style="flex:1;">
+                <i class="fas fa-link input-icon"></i>
+                <input type="url" id="sessionPosterUrl" class="form-input" placeholder="Or paste Event Poster URL (https://...)">
+              </div>
+              <button type="button" id="addPosterUrlBtn" class="btn btn-ghost btn-sm" style="margin-top:0;white-space:nowrap;">
+                <i class="fas fa-plus"></i> Add
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-images" style="color:var(--blue);"></i> Workshop / Event Photos (Multiple allowed)</label>
             <div class="upload-zone" id="uploadZone">
               <i class="fas fa-cloud-arrow-up"></i>
-              <p><strong>Click to upload</strong> or drag &amp; drop multiple images (PNG, JPG, WebP)</p>
+              <p><strong>Upload Workshop Photos</strong> or drag &amp; drop multiple images</p>
               <input type="file" id="sessionImageFile" accept="image/*" multiple hidden>
             </div>
             <div class="upload-preview-grid" id="uploadPreviewGrid"></div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               <div class="input-wrap" style="flex:1;">
                 <i class="fas fa-link input-icon"></i>
-                <input type="url" id="sessionImageUrl" class="form-input" placeholder="Or paste an image URL (https://...)">
+                <input type="url" id="sessionImageUrl" class="form-input" placeholder="Or paste Workshop Photo URL (https://...)">
               </div>
               <button type="button" id="addImageUrlBtn" class="btn btn-ghost btn-sm" style="margin-top:0;white-space:nowrap;">
-                <i class="fas fa-plus"></i> Add URL
+                <i class="fas fa-plus"></i> Add
               </button>
             </div>
           </div>
@@ -945,19 +964,27 @@
 
     logoutBtn.addEventListener('click', () => setAuthenticated(false));
 
-    // Form & Multiple Images Handling
+    // Form & Multiple Images Handling (Event Posters + Workshop Photos)
     const sessionForm = document.getElementById('sessionForm');
+    const posterUploadZone = document.getElementById('posterUploadZone');
+    const posterFileInput = document.getElementById('sessionPosterFile');
+    const posterPreviewGrid = document.getElementById('posterPreviewGrid');
+    const posterUrlInput = document.getElementById('sessionPosterUrl');
+    const addPosterUrlBtn = document.getElementById('addPosterUrlBtn');
+
     const uploadZone = document.getElementById('uploadZone');
     const fileInput = document.getElementById('sessionImageFile');
     const uploadPreviewGrid = document.getElementById('uploadPreviewGrid');
     const imageUrlInput = document.getElementById('sessionImageUrl');
     const addImageUrlBtn = document.getElementById('addImageUrlBtn');
+
     const adminStatus = document.getElementById('adminStatus');
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     const formHeading = document.getElementById('formHeading');
     const saveBtnText = document.getElementById('saveBtnText');
 
-    let sessionImages = [];
+    let sessionPosters = [];
+    let sessionPhotos = [];
 
     function showStatus(msg, type = 'success') {
       adminStatus.className = 'form-status ' + type;
@@ -965,25 +992,24 @@
       setTimeout(() => { adminStatus.className = 'form-status'; }, 3500);
     }
 
-    function renderImagePreviews() {
-      if (!sessionImages.length) {
-        uploadPreviewGrid.innerHTML = '';
+    function renderGrid(arr, gridEl, label) {
+      if (!arr.length) {
+        gridEl.innerHTML = '';
         return;
       }
-      uploadPreviewGrid.innerHTML = sessionImages.map((src, idx) => `
+      gridEl.innerHTML = arr.map((src, idx) => `
         <div class="upload-thumb-item">
-          <img src="${src}" alt="Session image ${idx + 1}">
-          <button type="button" class="upload-remove-btn" data-remove-img="${idx}" title="Remove image">
+          <img src="${src}" alt="${label} ${idx + 1}">
+          <button type="button" class="upload-remove-btn" data-remove-idx="${idx}" title="Remove">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
       `).join('');
 
-      uploadPreviewGrid.querySelectorAll('[data-remove-img]').forEach(btn => {
+      gridEl.querySelectorAll('[data-remove-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const idx = parseInt(btn.dataset.removeImg, 10);
-          sessionImages.splice(idx, 1);
-          renderImagePreviews();
+          arr.splice(parseInt(btn.dataset.removeIdx, 10), 1);
+          renderGrid(arr, gridEl, label);
         });
       });
     }
@@ -1011,45 +1037,52 @@
       });
     }
 
-    async function handleFiles(fileList) {
+    async function handleFilesInto(fileList, targetArr, gridEl, inputEl, label) {
       const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
       for (const file of files) {
         try {
           const dataUrl = await compressImage(file);
-          sessionImages.push(dataUrl);
+          targetArr.push(dataUrl);
         } catch (err) {
           showStatus('Could not process one of the images.', 'error');
         }
       }
-      fileInput.value = '';
-      renderImagePreviews();
+      inputEl.value = '';
+      renderGrid(targetArr, gridEl, label);
     }
 
-    uploadZone.addEventListener('click', () => fileInput.click());
-    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-    uploadZone.addEventListener('drop', e => {
-      e.preventDefault();
-      uploadZone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files.length) handleFiles(fileInput.files);
-    });
-    addImageUrlBtn.addEventListener('click', () => {
-      const url = imageUrlInput.value.trim();
-      if (!url) return;
-      sessionImages.push(url);
-      imageUrlInput.value = '';
-      renderImagePreviews();
-    });
+    function bindUploader(zoneEl, inputEl, targetArr, gridEl, urlInputEl, addBtnEl, label) {
+      zoneEl.addEventListener('click', () => inputEl.click());
+      zoneEl.addEventListener('dragover', e => { e.preventDefault(); zoneEl.classList.add('dragover'); });
+      zoneEl.addEventListener('dragleave', () => zoneEl.classList.remove('dragover'));
+      zoneEl.addEventListener('drop', e => {
+        e.preventDefault();
+        zoneEl.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFilesInto(e.dataTransfer.files, targetArr, gridEl, inputEl, label);
+      });
+      inputEl.addEventListener('change', () => {
+        if (inputEl.files.length) handleFilesInto(inputEl.files, targetArr, gridEl, inputEl, label);
+      });
+      addBtnEl.addEventListener('click', () => {
+        const url = urlInputEl.value.trim();
+        if (!url) return;
+        targetArr.push(url);
+        urlInputEl.value = '';
+        renderGrid(targetArr, gridEl, label);
+      });
+    }
+
+    bindUploader(posterUploadZone, posterFileInput, sessionPosters, posterPreviewGrid, posterUrlInput, addPosterUrlBtn, 'Poster');
+    bindUploader(uploadZone, fileInput, sessionPhotos, uploadPreviewGrid, imageUrlInput, addImageUrlBtn, 'Photo');
 
     function resetForm() {
       sessionForm.reset();
       document.getElementById('sessionId').value = '';
-      sessionImages = [];
-      renderImagePreviews();
+      sessionPosters.length = 0;
+      sessionPhotos.length = 0;
+      renderGrid(sessionPosters, posterPreviewGrid, 'Poster');
+      renderGrid(sessionPhotos, uploadPreviewGrid, 'Photo');
       cancelEditBtn.style.display = 'none';
       formHeading.textContent = 'Post New Session';
       saveBtnText.textContent = 'Publish Session';
@@ -1059,9 +1092,14 @@
 
     sessionForm.addEventListener('submit', e => {
       e.preventDefault();
-      const pendingUrl = imageUrlInput.value.trim();
-      if (pendingUrl) {
-        sessionImages.push(pendingUrl);
+      const pendingPoster = posterUrlInput.value.trim();
+      if (pendingPoster) {
+        sessionPosters.push(pendingPoster);
+        posterUrlInput.value = '';
+      }
+      const pendingPhoto = imageUrlInput.value.trim();
+      if (pendingPhoto) {
+        sessionPhotos.push(pendingPhoto);
         imageUrlInput.value = '';
       }
 
@@ -1076,7 +1114,8 @@
         location: document.getElementById('sessionLocation').value.trim(),
         attendees: document.getElementById('sessionAttendees').value.trim(),
         description: document.getElementById('sessionDesc').value.trim(),
-        images: [...sessionImages]
+        posters: [...sessionPosters],
+        photos: [...sessionPhotos]
       };
 
       if (id) {
@@ -1109,8 +1148,9 @@
       }
 
       list.innerHTML = sessions.map(s => {
-        const imgs = Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []);
-        const cover = imgs[0] || '';
+        const posters = Array.isArray(s.posters) ? s.posters : [];
+        const photos = Array.isArray(s.photos) ? s.photos : (Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []));
+        const cover = posters[0] || photos[0] || '';
         return `
         <div class="admin-item">
           <div class="admin-item-thumb">
@@ -1122,7 +1162,7 @@
               <span>${s.category}</span>
               <span>• ${s.date || 'No date'}</span>
               ${s.location ? `<span>• ${s.location}</span>` : ''}
-              <span>• ${imgs.length} photo${imgs.length === 1 ? '' : 's'}</span>
+              <span>• ${posters.length} poster${posters.length === 1 ? '' : 's'}, ${photos.length} photo${photos.length === 1 ? '' : 's'}</span>
             </div>
           </div>
           <div class="admin-item-actions">
@@ -1144,9 +1184,15 @@
           document.getElementById('sessionLocation').value = s.location || '';
           document.getElementById('sessionAttendees').value = s.attendees || '';
           document.getElementById('sessionDesc').value = s.description;
-          sessionImages = Array.isArray(s.images) ? [...s.images] : (s.image ? [s.image] : []);
+          sessionPosters.length = 0;
+          sessionPhotos.length = 0;
+          (Array.isArray(s.posters) ? s.posters : []).forEach(p => sessionPosters.push(p));
+          const legacyPhotos = Array.isArray(s.photos) ? s.photos : (Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []));
+          legacyPhotos.forEach(p => sessionPhotos.push(p));
+          posterUrlInput.value = '';
           imageUrlInput.value = '';
-          renderImagePreviews();
+          renderGrid(sessionPosters, posterPreviewGrid, 'Poster');
+          renderGrid(sessionPhotos, uploadPreviewGrid, 'Photo');
           formHeading.textContent = 'Edit Session';
           saveBtnText.textContent = 'Save Changes';
           cancelEditBtn.style.display = 'inline-flex';
