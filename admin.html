@@ -323,6 +323,61 @@
       background: rgba(255, 75, 75, 0.1);
     }
 
+    .admin-section-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .admin-sec-tab {
+      font-family: var(--font-head);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all var(--transition-fast);
+    }
+    .admin-sec-tab:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .admin-sec-tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue), hsl(197, 100%, 35%));
+      box-shadow: 0 0 18px rgba(0, 191, 255, 0.28);
+    }
+    .admin-section-pane {
+      display: none;
+    }
+    .admin-section-pane.active {
+      display: block;
+    }
+    .admin-subcard {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .admin-subcard-title {
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
     @media (max-width: 960px) {
       .admin-grid { grid-template-columns: 1fr; }
     }
@@ -384,8 +439,8 @@
   <main id="adminDashboard" class="admin-main" style="display:none;">
     <div class="admin-header">
       <div>
-        <h1>Manage Sessions &amp; Events</h1>
-        <p>Add, edit, or remove workshops, seminars, bootcamps, and event photos. Changes sync immediately to the homepage.</p>
+        <h1>Website Admin Portal</h1>
+        <p>Manage every section of your website — Sessions &amp; Events, Hero, About, Services, Research Pricing, Vision, Impact &amp; Contact.</p>
       </div>
       <div class="admin-tools">
         <button type="button" id="exportBtn" class="btn btn-ghost btn-sm">
@@ -399,11 +454,22 @@
         </label>
         <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">
           <i class="fas fa-rotate-left"></i>
-          <span>Reset Defaults</span>
+          <span>Reset Sessions</span>
         </button>
       </div>
     </div>
 
+    <!-- Section Switcher Tabs -->
+    <div class="admin-section-tabs" role="tablist" aria-label="Website sections">
+      <button type="button" class="admin-sec-tab active" data-pane="pane-sessions"><i class="fas fa-chalkboard-user"></i> Sessions &amp; Events</button>
+      <button type="button" class="admin-sec-tab" data-pane="pane-hero-about"><i class="fas fa-house"></i> Hero &amp; About</button>
+      <button type="button" class="admin-sec-tab" data-pane="pane-services"><i class="fas fa-cubes"></i> Why Us &amp; Services</button>
+      <button type="button" class="admin-sec-tab" data-pane="pane-research"><i class="fas fa-graduation-cap"></i> Research &amp; Pricing</button>
+      <button type="button" class="admin-sec-tab" data-pane="pane-vision-contact"><i class="fas fa-address-book"></i> Vision, Impact &amp; Contact</button>
+    </div>
+
+    <!-- PANE 1: SESSIONS & EVENTS -->
+    <div id="pane-sessions" class="admin-section-pane active">
     <div class="admin-grid">
       <!-- Add / Edit Form -->
       <div class="admin-panel glass-card">
@@ -506,8 +572,191 @@
         <div id="adminSessionsList" class="admin-list"></div>
       </div>
     </div>
+    </div><!-- /pane-sessions -->
+
+    <!-- PANE 2: HERO & ABOUT -->
+    <div id="pane-hero-about" class="admin-section-pane">
+      <div class="admin-grid">
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-bolt"></i> Hero Section</h2>
+          <form id="heroForm" class="contact-form">
+            <div class="form-group">
+              <label for="heroBadge">Top Badge Text</label>
+              <input type="text" id="heroBadge" class="form-input" placeholder="Where Ethics Meets Technology">
+            </div>
+            <div class="form-group">
+              <label for="heroSubtitle">Hero Subtitle</label>
+              <textarea id="heroSubtitle" class="form-input form-textarea" rows="3" placeholder="EthicsBids Technologies delivers secure digital solutions..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="heroBtn1Input">Primary Button</label>
+                <input type="text" id="heroBtn1Input" class="form-input" placeholder="Explore Services">
+              </div>
+              <div class="form-group">
+                <label for="heroBtn2Input">Secondary Button</label>
+                <input type="text" id="heroBtn2Input" class="form-input" placeholder="Contact Us">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Hero</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="hero">Reset</button>
+            </div>
+            <div id="heroStatus" class="form-status"></div>
+          </form>
+        </div>
+
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-circle-info"></i> About Us Section</h2>
+          <form id="aboutForm" class="contact-form">
+            <div class="form-group">
+              <label for="aboutP1">First Paragraph</label>
+              <textarea id="aboutP1" class="form-input form-textarea" rows="4" placeholder="EthicsBids Technologies is an innovation-driven technology company..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="aboutP2">Second Paragraph</label>
+              <textarea id="aboutP2" class="form-input form-textarea" rows="3" placeholder="We work with students, startups, businesses..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save About</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="about">Reset</button>
+            </div>
+            <div id="aboutStatus" class="form-status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 3: WHY US & SERVICES -->
+    <div id="pane-services" class="admin-section-pane">
+      <div class="admin-grid">
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-star"></i> Why Choose EthicsBids (6 Cards)</h2>
+          <form id="whyForm" class="contact-form">
+            <div class="form-group">
+              <label for="whyDesc">Section Subtitle</label>
+              <input type="text" id="whyDesc" class="form-input" placeholder="We combine expertise, innovation, and affordability...">
+            </div>
+            <div id="whyCardsEditor"></div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Why Us</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="why">Reset</button>
+            </div>
+            <div id="whyStatus" class="form-status"></div>
+          </form>
+        </div>
+
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-layer-group"></i> Core Services (7 Bento Cards)</h2>
+          <form id="servicesForm" class="contact-form">
+            <div id="servicesCardsEditor"></div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Services</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="services">Reset</button>
+            </div>
+            <div id="servicesStatus" class="form-status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 4: RESEARCH & PRICING -->
+    <div id="pane-research" class="admin-section-pane">
+      <div class="admin-panel glass-card">
+        <h2><i class="fas fa-graduation-cap"></i> Research, Thesis &amp; Project Pricing (13 Packages)</h2>
+        <form id="researchForm" class="contact-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="researchSubtitle">Section Tagline</label>
+              <input type="text" id="researchSubtitle" class="form-input" placeholder="From Idea to Publication — We Guide Your Research Journey...">
+            </div>
+            <div class="form-group">
+              <label for="researchIntro">Intro Description</label>
+              <input type="text" id="researchIntro" class="form-input" placeholder="At Ethicbids Technologies, we provide professional support...">
+            </div>
+          </div>
+          <div id="researchItemsEditor" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;"></div>
+          <div style="display:flex;gap:10px;margin-top:10px;">
+            <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Research &amp; Pricing</button>
+            <button type="button" class="btn btn-ghost" data-reset-section="research">Reset</button>
+          </div>
+          <div id="researchStatus" class="form-status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANE 5: VISION, IMPACT & CONTACT -->
+    <div id="pane-vision-contact" class="admin-section-pane">
+      <div class="admin-grid">
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-eye"></i> Vision, Mission &amp; Founder</h2>
+          <form id="visionForm" class="contact-form">
+            <div class="form-group">
+              <label for="visionTextInput">Our Vision</label>
+              <textarea id="visionTextInput" class="form-input form-textarea" rows="2" placeholder="We believe the next generation of technology..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="missionTextInput">Our Mission</label>
+              <textarea id="missionTextInput" class="form-input form-textarea" rows="2" placeholder="To deliver secure, responsible, and innovative digital solutions..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="founderQuoteInput">Founder's Quote</label>
+              <textarea id="founderQuoteInput" class="form-input form-textarea" rows="2" placeholder="Technology should empower people..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="founderNameInput">Founder Name</label>
+                <input type="text" id="founderNameInput" class="form-input" placeholder="Founder">
+              </div>
+              <div class="form-group">
+                <label for="founderTitleInput">Founder Title</label>
+                <input type="text" id="founderTitleInput" class="form-input" placeholder="EthicsBids Technologies">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Vision &amp; Founder</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="vision">Reset</button>
+            </div>
+            <div id="visionStatus" class="form-status"></div>
+          </form>
+        </div>
+
+        <div class="admin-panel glass-card">
+          <h2><i class="fas fa-address-card"></i> Impact Stats &amp; Contact Info</h2>
+          <form id="contactAdminForm" class="contact-form">
+            <div id="impactStatsEditor"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactPhoneInput">Phone</label>
+                <input type="text" id="contactPhoneInput" class="form-input" placeholder="+91 6383649726">
+              </div>
+              <div class="form-group">
+                <label for="contactEmailInput">Email</label>
+                <input type="email" id="contactEmailInput" class="form-input" placeholder="ethicbids@gmail.com">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactGithubInput">GitHub Username</label>
+                <input type="text" id="contactGithubInput" class="form-input" placeholder="ethicbids-tech">
+              </div>
+              <div class="form-group">
+                <label for="contactInstaInput">Instagram Handle</label>
+                <input type="text" id="contactInstaInput" class="form-input" placeholder="ethicbids_official">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary form-submit-btn" style="flex:1;"><i class="fas fa-save"></i> Save Impact &amp; Contact</button>
+              <button type="button" class="btn btn-ghost" data-reset-section="contact">Reset</button>
+            </div>
+            <div id="contactAdminStatus" class="form-status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
   </main>
 
+  <script src="site-content.js"></script>
   <script src="sessions-data.js"></script>
   <script>
     'use strict';
@@ -811,6 +1060,272 @@
       renderList();
       showStatus('Reset to default sessions.');
     });
+
+    // ─── SECTION SWITCHER & FULL-SITE CONTENT EDITORS ───────────────────────
+    document.querySelectorAll('.admin-sec-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-sec-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.admin-section-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        const pane = document.getElementById(tab.dataset.pane);
+        if (pane) pane.classList.add('active');
+      });
+    });
+
+    function showSectionStatus(elId, msg, type = 'success') {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = 'form-status ' + type;
+      el.textContent = msg;
+      setTimeout(() => { el.className = 'form-status'; }, 3000);
+    }
+
+    const DEFAULT_WHY_LABELS = [
+      'Experienced Professionals',
+      'Innovative Solutions',
+      'Affordable Services',
+      'Industry-Oriented Training',
+      'Customer-Centric Approach',
+      'Reliable Technical Support'
+    ];
+    const DEFAULT_SERVICE_LABELS = [
+      'Cybersecurity',
+      'Software Development',
+      'Cloud & IT Solutions',
+      'AI & Automation',
+      'Training & Education',
+      'Research & Innovation',
+      'Technology Consulting'
+    ];
+    const DEFAULT_RESEARCH_LABELS = [
+      { title: 'Final Year Project with Report & PPT & 2 Papers', price: '15,000' },
+      { title: 'Final Year Project with Report & PPT & 1 Paper', price: '12,000' },
+      { title: 'Project + Research Paper', price: '10,000' },
+      { title: 'Final Year Project (Core)', price: '7,000' },
+      { title: 'Paper with Fresh Title (By Our Experts)', price: '4,000' },
+      { title: 'Paper with Your Title & Project Documents', price: '3,500' },
+      { title: 'Project Reports + Presentation PPT', price: '1,000' },
+      { title: 'Project Reports (Only)', price: '700' },
+      { title: 'Content Altering & Template Formatting', price: '500' },
+      { title: 'Plagiarism Reducing (Rewriting)', price: '500' },
+      { title: 'Plagiarism Report Check', price: '250' },
+      { title: 'Template Only Formatting', price: '200' },
+      { title: 'Copyright Support', price: '100' }
+    ];
+    const DEFAULT_IMPACT_LABELS = [
+      { label: 'Community Members', target: '500', suffix: '+' },
+      { label: 'Technology Workshops', target: '20', suffix: '+' },
+      { label: 'Projects Completed', target: '50', suffix: '+' },
+      { label: 'Training Programs', target: '10', suffix: '+' }
+    ];
+
+    function populateSectionEditors() {
+      const data = window.EthicBidsContent.get();
+
+      // Hero
+      document.getElementById('heroBadge').value = data.hero?.badge || '';
+      document.getElementById('heroSubtitle').value = data.hero?.subtitle || '';
+      document.getElementById('heroBtn1Input').value = data.hero?.btn1 || '';
+      document.getElementById('heroBtn2Input').value = data.hero?.btn2 || '';
+
+      // About
+      document.getElementById('aboutP1').value = data.about?.p1 || '';
+      document.getElementById('aboutP2').value = data.about?.p2 || '';
+
+      // Why Us
+      document.getElementById('whyDesc').value = data.why?.desc || '';
+      document.getElementById('whyCardsEditor').innerHTML = DEFAULT_WHY_LABELS.map((lbl, i) => {
+        const saved = data.why?.cards?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">Card ${i + 1}: ${lbl}</div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" class="form-input why-title-in" data-idx="${i}" placeholder="${lbl}" value="${(saved.title || '').replace(/"/g, '&quot;')}">
+            </div>
+            <div class="form-group">
+              <input type="text" class="form-input why-desc-in" data-idx="${i}" placeholder="Description..." value="${(saved.desc || '').replace(/"/g, '&quot;')}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Services
+      document.getElementById('servicesCardsEditor').innerHTML = DEFAULT_SERVICE_LABELS.map((lbl, i) => {
+        const saved = data.services?.cards?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">Service ${i + 1}: ${lbl}</div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" class="form-input srv-title-in" data-idx="${i}" placeholder="${lbl}" value="${(saved.title || '').replace(/"/g, '&quot;')}">
+            </div>
+            <div class="form-group">
+              <input type="text" class="form-input srv-desc-in" data-idx="${i}" placeholder="Description..." value="${(saved.desc || '').replace(/"/g, '&quot;')}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Research & Pricing
+      document.getElementById('researchSubtitle').value = data.research?.subtitle || '';
+      document.getElementById('researchIntro').value = data.research?.intro || '';
+      document.getElementById('researchItemsEditor').innerHTML = DEFAULT_RESEARCH_LABELS.map((item, i) => {
+        const saved = data.research?.items?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">#${i + 1} Package</div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" class="form-input res-title-in" data-idx="${i}" placeholder="${item.title}" value="${(saved.title || '').replace(/"/g, '&quot;')}">
+            </div>
+            <div class="form-row">
+              <input type="text" class="form-input res-price-in" data-idx="${i}" placeholder="₹ ${item.price}" value="${(saved.price || '').replace(/"/g, '&quot;')}">
+              <input type="text" class="form-input res-sub-in" data-idx="${i}" placeholder="Subtitle..." value="${(saved.sub || '').replace(/"/g, '&quot;')}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Vision & Founder
+      document.getElementById('visionTextInput').value = data.vision?.vision || '';
+      document.getElementById('missionTextInput').value = data.vision?.mission || '';
+      document.getElementById('founderQuoteInput').value = data.vision?.founderQuote || '';
+      document.getElementById('founderNameInput').value = data.vision?.founderName || '';
+      document.getElementById('founderTitleInput').value = data.vision?.founderTitle || '';
+
+      // Impact & Contact
+      document.getElementById('impactStatsEditor').innerHTML = DEFAULT_IMPACT_LABELS.map((st, i) => {
+        const saved = data.impact?.stats?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">Stat ${i + 1}: ${st.label}</div>
+            <div class="form-row">
+              <input type="text" class="form-input imp-num-in" data-idx="${i}" placeholder="${st.target}" value="${(saved.target || '').replace(/"/g, '&quot;')}">
+              <input type="text" class="form-input imp-lbl-in" data-idx="${i}" placeholder="${st.label}" value="${(saved.label || '').replace(/"/g, '&quot;')}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('contactPhoneInput').value = data.contact?.phone || '';
+      document.getElementById('contactEmailInput').value = data.contact?.email || '';
+      document.getElementById('contactGithubInput').value = data.contact?.github || '';
+      document.getElementById('contactInstaInput').value = data.contact?.instagram || '';
+    }
+
+    document.getElementById('heroForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      data.hero = {
+        badge: document.getElementById('heroBadge').value.trim(),
+        subtitle: document.getElementById('heroSubtitle').value.trim(),
+        btn1: document.getElementById('heroBtn1Input').value.trim(),
+        btn2: document.getElementById('heroBtn2Input').value.trim()
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('heroStatus', 'Hero section saved!');
+    });
+
+    document.getElementById('aboutForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      data.about = {
+        p1: document.getElementById('aboutP1').value.trim(),
+        p2: document.getElementById('aboutP2').value.trim()
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('aboutStatus', 'About section saved!');
+    });
+
+    document.getElementById('whyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      const titles = [...document.querySelectorAll('.why-title-in')];
+      const descs = [...document.querySelectorAll('.why-desc-in')];
+      data.why = {
+        desc: document.getElementById('whyDesc').value.trim(),
+        cards: titles.map((t, i) => ({ title: t.value.trim(), desc: descs[i].value.trim() }))
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('whyStatus', 'Why Us section saved!');
+    });
+
+    document.getElementById('servicesForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      const titles = [...document.querySelectorAll('.srv-title-in')];
+      const descs = [...document.querySelectorAll('.srv-desc-in')];
+      data.services = {
+        cards: titles.map((t, i) => ({ title: t.value.trim(), desc: descs[i].value.trim() }))
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('servicesStatus', 'Services section saved!');
+    });
+
+    document.getElementById('researchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      const titles = [...document.querySelectorAll('.res-title-in')];
+      const prices = [...document.querySelectorAll('.res-price-in')];
+      const subs = [...document.querySelectorAll('.res-sub-in')];
+      data.research = {
+        subtitle: document.getElementById('researchSubtitle').value.trim(),
+        intro: document.getElementById('researchIntro').value.trim(),
+        items: titles.map((t, i) => ({
+          title: t.value.trim(),
+          price: prices[i].value.trim(),
+          sub: subs[i].value.trim()
+        }))
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('researchStatus', 'Research & Pricing saved!');
+    });
+
+    document.getElementById('visionForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      data.vision = {
+        vision: document.getElementById('visionTextInput').value.trim(),
+        mission: document.getElementById('missionTextInput').value.trim(),
+        founderQuote: document.getElementById('founderQuoteInput').value.trim(),
+        founderName: document.getElementById('founderNameInput').value.trim(),
+        founderTitle: document.getElementById('founderTitleInput').value.trim()
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('visionStatus', 'Vision & Founder saved!');
+    });
+
+    document.getElementById('contactAdminForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = window.EthicBidsContent.get();
+      const nums = [...document.querySelectorAll('.imp-num-in')];
+      const lbls = [...document.querySelectorAll('.imp-lbl-in')];
+      data.impact = {
+        stats: nums.map((n, i) => ({
+          target: n.value.trim(),
+          suffix: '+',
+          label: lbls[i].value.trim()
+        }))
+      };
+      data.contact = {
+        phone: document.getElementById('contactPhoneInput').value.trim(),
+        email: document.getElementById('contactEmailInput').value.trim(),
+        github: document.getElementById('contactGithubInput').value.trim(),
+        instagram: document.getElementById('contactInstaInput').value.trim()
+      };
+      window.EthicBidsContent.save(data);
+      showSectionStatus('contactAdminStatus', 'Impact & Contact saved!');
+    });
+
+    document.querySelectorAll('[data-reset-section]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sec = btn.dataset.resetSection;
+        if (!confirm(`Reset ${sec} section back to default website text?`)) return;
+        window.EthicBidsContent.resetSection(sec);
+        if (sec === 'contact') window.EthicBidsContent.resetSection('impact');
+        populateSectionEditors();
+      });
+    });
+
+    populateSectionEditors();
   </script>
 </body>
 

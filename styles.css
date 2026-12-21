@@ -94,7 +94,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   background-color: var(--cyan);
   border-radius: 50%;
   pointer-events: none;
-  z-index: 10001;
+  z-index: 20001;
   transform: translate(-50%, -50%);
   box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--blue);
   transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -120,7 +120,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0,191,255,0.08) 0%, transparent 70%);
   pointer-events: none;
-  z-index: 9999;
+  z-index: 20000;
   transform: translate(-50%, -50%);
   transition: opacity 0.3s;
   will-change: left, top;
