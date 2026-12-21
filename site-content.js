@@ -177,7 +177,57 @@ window.EthicBidsContent = {
 
 document.addEventListener('DOMContentLoaded', () => {
   window.EthicBidsContent.applyToDOM();
+  if (window.self === window.top && window.EthicBidsAnalytics) {
+    window.EthicBidsAnalytics.recordPageView();
+  }
 });
+
+window.ETHICBIDS_ANALYTICS_KEY = 'ethicbids_analytics_v1';
+
+window.EthicBidsAnalytics = {
+  get() {
+    try {
+      const raw = localStorage.getItem(window.ETHICBIDS_ANALYTICS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        totalViews: parsed.totalViews || 0,
+        uniqueVisits: parsed.uniqueVisits || 0,
+        viewersByEmail: Array.isArray(parsed.viewersByEmail) ? parsed.viewersByEmail : []
+      };
+    } catch (e) {
+      return { totalViews: 0, uniqueVisits: 0, viewersByEmail: [] };
+    }
+  },
+  save(data) {
+    localStorage.setItem(window.ETHICBIDS_ANALYTICS_KEY, JSON.stringify(data));
+  },
+  recordPageView() {
+    const data = this.get();
+    data.totalViews += 1;
+    if (!sessionStorage.getItem('ethicbids_visit_counted')) {
+      sessionStorage.setItem('ethicbids_visit_counted', '1');
+      data.uniqueVisits += 1;
+    }
+    this.save(data);
+  },
+  recordEmail(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean || !clean.includes('@')) return;
+    const data = this.get();
+    const existing = data.viewersByEmail.find(v => v.email === clean);
+    const now = new Date().toISOString();
+    if (existing) {
+      existing.count = (existing.count || 1) + 1;
+      existing.lastSeen = now;
+    } else {
+      data.viewersByEmail.unshift({ email: clean, count: 1, lastSeen: now });
+    }
+    this.save(data);
+  },
+  reset() {
+    localStorage.removeItem(window.ETHICBIDS_ANALYTICS_KEY);
+  }
+};
 
 window.addEventListener('storage', e => {
   if (e.key === window.ETHICBIDS_CONTENT_KEY) {

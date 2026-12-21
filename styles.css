@@ -834,7 +834,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   grid-row: span 2;
 }
 .bento-wide { grid-column: span 2; }
-.bento-small { grid-column: span 1; }
+.bento-small { grid-column: span 2; }
 
 .bento-glow {
   position: absolute;
@@ -1857,14 +1857,15 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 .stack-section { background: var(--bg-0); }
 
 .tech-chips-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  max-width: 960px;
+  margin: 0 auto;
 }
 .tech-chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 20px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 100px;
@@ -2785,7 +2786,9 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   }
   .bento-large { grid-column: span 2; }
   .bento-wide { grid-column: span 2; }
+  .bento-small { grid-column: span 2; }
   .industries-grid { grid-template-columns: repeat(3, 1fr); }
+  .tech-chips-wrap { grid-template-columns: repeat(3, 1fr); }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .pricing-grid { grid-template-columns: repeat(2, 1fr); }
   .sessions-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2808,8 +2811,9 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 @media (max-width: 680px) {
   :root { --section-gap: 80px; }
   .bento-grid { grid-template-columns: 1fr; }
-  .bento-large, .bento-wide { grid-column: span 1; }
+  .bento-large, .bento-wide, .bento-small { grid-column: span 1; }
   .industries-grid { grid-template-columns: repeat(2, 1fr); }
+  .tech-chips-wrap { grid-template-columns: repeat(2, 1fr); }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .why-grid { grid-template-columns: 1fr; }
   .hero-headline { font-size: clamp(2.4rem, 10vw, 3.5rem); }

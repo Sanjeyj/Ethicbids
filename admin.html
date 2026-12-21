@@ -555,6 +555,7 @@
       <button type="button" class="admin-sec-tab" data-pane="pane-services"><i class="fas fa-cubes"></i> Why Us &amp; Services</button>
       <button type="button" class="admin-sec-tab" data-pane="pane-research"><i class="fas fa-graduation-cap"></i> Research &amp; Pricing</button>
       <button type="button" class="admin-sec-tab" data-pane="pane-vision-contact"><i class="fas fa-address-book"></i> Vision, Impact &amp; Contact</button>
+      <button type="button" class="admin-sec-tab" data-pane="pane-analytics"><i class="fas fa-chart-line"></i> Viewer Analytics</button>
     </div>
 
     <!-- PANE 1: SESSIONS & EVENTS -->
@@ -841,6 +842,34 @@
             <div id="contactAdminStatus" class="form-status"></div>
           </form>
         </div>
+      </div>
+    </div>
+    <!-- PANE 6: VIEWER ANALYTICS -->
+    <div id="pane-analytics" class="admin-section-pane">
+      <div class="admin-panel glass-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+          <h2 style="margin-bottom:0;"><i class="fas fa-chart-line"></i> Website Viewer Analytics</h2>
+          <button type="button" id="resetAnalyticsBtn" class="btn btn-ghost btn-sm"><i class="fas fa-trash"></i> Reset Counts</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;">
+          <div class="admin-subcard" style="text-align:center;margin-bottom:0;">
+            <div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--cyan);" id="statTotalViews">0</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Total Page Views</div>
+          </div>
+          <div class="admin-subcard" style="text-align:center;margin-bottom:0;">
+            <div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--blue);" id="statUniqueVisits">0</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Unique Sessions</div>
+          </div>
+          <div class="admin-subcard" style="text-align:center;margin-bottom:0;">
+            <div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:#25D366;" id="statEmailCount">0</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Identified Emails</div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:16px;line-height:1.6;">
+          <i class="fas fa-circle-info" style="color:var(--cyan);"></i>
+          Note: Web browsers do not expose a visitor's Chrome profile email automatically for privacy &amp; security. Visitors who submit their email (e.g., via the Contact Form) are counted below by Email ID.
+        </p>
+        <div id="analyticsEmailList" class="admin-list"></div>
       </div>
     </div>
       </div><!-- /admin-editor-col -->
@@ -1435,10 +1464,90 @@
         window.EthicBidsContent.resetSection(sec);
         if (sec === 'contact') window.EthicBidsContent.resetSection('impact');
         populateSectionEditors();
+
+    function renderAnalytics() {
+      if (!window.EthicBidsAnalytics) return;
+      const a = window.EthicBidsAnalytics.get();
+      const totalEl = document.getElementById('statTotalViews');
+      const uniqueEl = document.getElementById('statUniqueVisits');
+      const emailCountEl = document.getElementById('statEmailCount');
+      const listEl = document.getElementById('analyticsEmailList');
+      if (totalEl) totalEl.textContent = a.totalViews;
+      if (uniqueEl) uniqueEl.textContent = a.uniqueVisits;
+      if (emailCountEl) emailCountEl.textContent = a.viewersByEmail.length;
+      if (listEl) {
+        if (!a.viewersByEmail.length) {
+          listEl.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No viewer emails recorded yet. Emails submitted via the Contact Form will appear here with their visit count.</p>';
+        } else {
+          listEl.innerHTML = a.viewersByEmail.map(v => `
+            <div class="admin-item">
+              <div class="admin-item-thumb" style="width:48px;height:48px;"><i class="fas fa-envelope"></i></div>
+              <div class="admin-item-info">
+                <h3>${v.email}</h3>
+                <div class="admin-item-meta">
+                  <span>Interactions: <strong>${v.count}</strong></span>
+                  <span>• Last seen: ${new Date(v.lastSeen).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    const resetAnalyticsBtn = document.getElementById('resetAnalyticsBtn');
+    if (resetAnalyticsBtn) {
+      resetAnalyticsBtn.addEventListener('click', () => {
+        if (!confirm('Reset all viewer analytics?')) return;
+        window.EthicBidsAnalytics.reset();
+        renderAnalytics();
+      });
+    }
+    renderAnalytics();
       });
     });
 
     populateSectionEditors();
+
+    function renderAnalytics() {
+      if (!window.EthicBidsAnalytics) return;
+      const a = window.EthicBidsAnalytics.get();
+      const totalEl = document.getElementById('statTotalViews');
+      const uniqueEl = document.getElementById('statUniqueVisits');
+      const emailCountEl = document.getElementById('statEmailCount');
+      const listEl = document.getElementById('analyticsEmailList');
+      if (totalEl) totalEl.textContent = a.totalViews;
+      if (uniqueEl) uniqueEl.textContent = a.uniqueVisits;
+      if (emailCountEl) emailCountEl.textContent = a.viewersByEmail.length;
+      if (listEl) {
+        if (!a.viewersByEmail.length) {
+          listEl.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No viewer emails recorded yet. Emails submitted via the Contact Form will appear here with their visit count.</p>';
+        } else {
+          listEl.innerHTML = a.viewersByEmail.map(v => `
+            <div class="admin-item">
+              <div class="admin-item-thumb" style="width:48px;height:48px;"><i class="fas fa-envelope"></i></div>
+              <div class="admin-item-info">
+                <h3>${v.email}</h3>
+                <div class="admin-item-meta">
+                  <span>Interactions: <strong>${v.count}</strong></span>
+                  <span>• Last seen: ${new Date(v.lastSeen).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    const resetAnalyticsBtn = document.getElementById('resetAnalyticsBtn');
+    if (resetAnalyticsBtn) {
+      resetAnalyticsBtn.addEventListener('click', () => {
+        if (!confirm('Reset all viewer analytics?')) return;
+        window.EthicBidsAnalytics.reset();
+        renderAnalytics();
+      });
+    }
+    renderAnalytics();
 
     // ─── LIVE SPLIT-SCREEN PREVIEW CONTROLLER ───────────────────────────────
     const adminWorkspace = document.getElementById('adminWorkspace');

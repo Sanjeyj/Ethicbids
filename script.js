@@ -619,6 +619,10 @@ window.addEventListener('scroll', () => {
     statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting your message to EthicsBids Technologies...';
 
     const formData = new FormData(form);
+    const visitorEmail = formData.get('email');
+    if (visitorEmail && window.EthicBidsAnalytics) {
+      window.EthicBidsAnalytics.recordEmail(visitorEmail);
+    }
 
     try {
       const response = await fetch(form.action, {
