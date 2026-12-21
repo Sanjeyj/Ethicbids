@@ -723,8 +723,20 @@
         <button type="button" class="cms-nav-btn active" data-pane="pane-events" data-crumb="Events &amp; Sessions">
           <i class="fas fa-calendar-days"></i><span>Events &amp; Sessions</span>
         </button>
-        <button type="button" class="cms-nav-btn" data-pane="pane-content" data-crumb="Website Content">
-          <i class="fas fa-globe"></i><span>Website Content</span>
+        <button type="button" class="cms-nav-btn" data-pane="pane-hero-about" data-crumb="Hero &amp; About">
+          <i class="fas fa-house"></i><span>Hero &amp; About</span>
+        </button>
+        <button type="button" class="cms-nav-btn" data-pane="pane-services" data-crumb="Why Us &amp; Services">
+          <i class="fas fa-cubes"></i><span>Why Us &amp; Services</span>
+        </button>
+        <button type="button" class="cms-nav-btn" data-pane="pane-research" data-crumb="Research &amp; Thesis">
+          <i class="fas fa-graduation-cap"></i><span>Research &amp; Thesis</span>
+        </button>
+        <button type="button" class="cms-nav-btn" data-pane="pane-tech" data-crumb="Technologies">
+          <i class="fas fa-microchip"></i><span>Technologies</span>
+        </button>
+        <button type="button" class="cms-nav-btn" data-pane="pane-vision-contact" data-crumb="Vision, Impact &amp; Contact">
+          <i class="fas fa-address-book"></i><span>Vision &amp; Contact</span>
         </button>
         <button type="button" class="cms-nav-btn" data-pane="pane-analytics" data-crumb="Analytics">
           <i class="fas fa-chart-column"></i><span>Analytics</span>
@@ -844,65 +856,180 @@
           </div>
         </section>
 
-        <!-- PANE: WEBSITE CONTENT -->
-        <section id="pane-content" class="cms-pane">
+        <!-- PANE: HERO & ABOUT -->
+        <section id="pane-hero-about" class="cms-pane">
           <div class="cms-page-header">
             <div>
-              <h1><i class="fas fa-globe"></i> Website Content</h1>
-              <p>Edit Hero, About, Vision, Founder Quote, and Contact information directly.</p>
+              <h1><i class="fas fa-house"></i> Hero &amp; About Us</h1>
+              <p>Edit the Hero banner, CTA buttons, and About Us paragraphs.</p>
             </div>
           </div>
           <div class="admin-panel">
-            <form id="contentMasterForm" class="contact-form">
+            <form id="heroAboutForm" class="contact-form">
               <div class="admin-subcard">
                 <div class="admin-subcard-title">Hero Section</div>
                 <div class="form-row">
                   <div class="form-group">
                     <label>Top Badge</label>
-                    <input type="text" id="heroBadge" class="form-input" placeholder="Where Ethics Meets Technology">
+                    <input type="text" id="heroBadge" class="form-input">
                   </div>
                   <div class="form-group">
                     <label>Primary Button</label>
-                    <input type="text" id="heroBtn1Input" class="form-input" placeholder="Explore Services">
+                    <input type="text" id="heroBtn1Input" class="form-input">
                   </div>
                 </div>
                 <div class="form-group">
                   <label>Hero Subtitle</label>
-                  <textarea id="heroSubtitle" class="form-input form-textarea" rows="2" placeholder="EthicsBids Technologies delivers secure digital solutions..."></textarea>
+                  <textarea id="heroSubtitle" class="form-input form-textarea" rows="2"></textarea>
                 </div>
               </div>
-
               <div class="admin-subcard">
-                <div class="admin-subcard-title">About &amp; Vision</div>
+                <div class="admin-subcard-title">About Us Section</div>
                 <div class="form-group">
                   <label>About Paragraph 1</label>
-                  <textarea id="aboutP1" class="form-input form-textarea" rows="2"></textarea>
+                  <textarea id="aboutP1" class="form-input form-textarea" rows="3"></textarea>
                 </div>
+                <div class="form-group">
+                  <label>About Paragraph 2</label>
+                  <textarea id="aboutP2" class="form-input form-textarea" rows="2"></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn-gold"><i class="fas fa-save"></i> Save Hero &amp; About</button>
+              <div id="heroAboutStatus" class="form-status"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PANE: WHY US & SERVICES -->
+        <section id="pane-services" class="cms-pane">
+          <div class="cms-page-header">
+            <div>
+              <h1><i class="fas fa-cubes"></i> Why Us &amp; Core Services</h1>
+              <p>Edit the 6 Why Choose EthicsBids cards and 7 Core Services cards.</p>
+            </div>
+          </div>
+          <div class="admin-panel">
+            <form id="servicesMasterForm" class="contact-form">
+              <div class="admin-subcard">
+                <div class="admin-subcard-title">Why Choose EthicsBids</div>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label>Section Subtitle</label>
+                  <input type="text" id="whyDescInput" class="form-input">
+                </div>
+                <div id="whyCardsEditor"></div>
+              </div>
+              <div class="admin-subcard">
+                <div class="admin-subcard-title">Core Services (7 Cards)</div>
+                <div id="servicesCardsEditor"></div>
+              </div>
+              <button type="submit" class="btn-gold"><i class="fas fa-save"></i> Save Why Us &amp; Services</button>
+              <div id="servicesMasterStatus" class="form-status"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PANE: RESEARCH & THESIS -->
+        <section id="pane-research" class="cms-pane">
+          <div class="cms-page-header">
+            <div>
+              <h1><i class="fas fa-graduation-cap"></i> Research, Thesis &amp; Project Services</h1>
+              <p>Edit the Research &amp; Thesis section tagline, intro, and all 13 service cards.</p>
+            </div>
+          </div>
+          <div class="admin-panel">
+            <form id="researchMasterForm" class="contact-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Section Tagline</label>
+                  <input type="text" id="researchSubtitle" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label>Intro Description</label>
+                  <input type="text" id="researchIntro" class="form-input">
+                </div>
+              </div>
+              <div id="researchItemsEditor" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;"></div>
+              <button type="submit" class="btn-gold" style="margin-top:14px;"><i class="fas fa-save"></i> Save Research &amp; Thesis</button>
+              <div id="researchMasterStatus" class="form-status"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PANE: TECHNOLOGIES -->
+        <section id="pane-tech" class="cms-pane">
+          <div class="cms-page-header">
+            <div>
+              <h1><i class="fas fa-microchip"></i> Our Technology Arsenal</h1>
+              <p>View and manage the 12 technologies displayed in the Technology Stack grid.</p>
+            </div>
+          </div>
+          <div class="admin-panel">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Python</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">JavaScript</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">React</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Node.js</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Cloud</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Cybersecurity</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">AI / ML</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Automation</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">GitHub</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Linux</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Networking</div>
+              <div class="admin-subcard" style="text-align:center;margin-bottom:0;">Databases</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANE: VISION, IMPACT & CONTACT -->
+        <section id="pane-vision-contact" class="cms-pane">
+          <div class="cms-page-header">
+            <div>
+              <h1><i class="fas fa-address-book"></i> Vision, Impact &amp; Contact</h1>
+              <p>Edit Vision, Mission, Founder's Quote, Impact Stats, and Contact details.</p>
+            </div>
+          </div>
+          <div class="admin-panel">
+            <form id="contentMasterForm" class="contact-form">
+              <div class="admin-subcard">
+                <div class="admin-subcard-title">Vision, Mission &amp; Founder</div>
                 <div class="form-group">
                   <label>Vision Statement</label>
                   <textarea id="visionTextInput" class="form-input form-textarea" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Mission Statement</label>
+                  <textarea id="missionTextInput" class="form-input form-textarea" rows="2"></textarea>
                 </div>
                 <div class="form-group">
                   <label>Founder's Quote</label>
                   <textarea id="founderQuoteInput" class="form-input form-textarea" rows="2"></textarea>
                 </div>
               </div>
-
               <div class="admin-subcard">
                 <div class="admin-subcard-title">Contact Details</div>
                 <div class="form-row">
                   <div class="form-group">
                     <label>Phone</label>
-                    <input type="text" id="contactPhoneInput" class="form-input" placeholder="+91 6383649726">
+                    <input type="text" id="contactPhoneInput" class="form-input">
                   </div>
                   <div class="form-group">
                     <label>Email</label>
-                    <input type="email" id="contactEmailInput" class="form-input" placeholder="ethicbids@gmail.com">
+                    <input type="email" id="contactEmailInput" class="form-input">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>GitHub Username</label>
+                    <input type="text" id="contactGithubInput" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label>Instagram Handle</label>
+                    <input type="text" id="contactInstaInput" class="form-input">
                   </div>
                 </div>
               </div>
-
-              <button type="submit" class="btn-gold"><i class="fas fa-save"></i> Save Website Content</button>
+              <button type="submit" class="btn-gold"><i class="fas fa-save"></i> Save Vision &amp; Contact</button>
               <div id="contentMasterStatus" class="form-status"></div>
             </form>
           </div>
@@ -1354,31 +1481,172 @@
       refreshAllViews();
     });
 
+    const DEFAULT_SITE = {
+      heroBadge: 'Where Ethics Meets Technology',
+      heroBtn1: 'Explore Services',
+      heroSubtitle: 'EthicsBids Technologies delivers secure digital solutions, AI-powered innovation, cybersecurity expertise, software engineering, cloud infrastructure, research, and professional technology education.',
+      aboutP1: 'EthicsBids Technologies is an innovation-driven technology company delivering ethical, secure, and intelligent digital solutions. We combine cybersecurity, artificial intelligence, software engineering, cloud infrastructure, and professional education under one unified mission.',
+      aboutP2: 'We work with students, startups, businesses, institutions, and organizations — building technology that is not just powerful, but responsible.',
+      whyDesc: 'We combine expertise, innovation, and affordability to deliver solutions that make a difference.',
+      whyCards: [
+        { title: 'Experienced Professionals', desc: 'A team of skilled engineers, researchers, and educators with deep domain expertise across technology disciplines.' },
+        { title: 'Innovative Solutions', desc: 'We apply cutting-edge technology and creative thinking to solve real problems for real people.' },
+        { title: 'Affordable Services', desc: 'Premium quality at accessible pricing — because great technology should not be a privilege.' },
+        { title: 'Industry-Oriented Training', desc: 'Hands-on workshops, seminars, and internship programs designed for real-world technology careers.' },
+        { title: 'Customer-Centric Approach', desc: 'Your goals are our mission. We listen first, then build — ensuring every solution is tailored to your needs.' },
+        { title: 'Reliable Technical Support', desc: 'Dedicated support and ongoing guidance — we stand by our work long after delivery.' }
+      ],
+      servicesCards: [
+        { title: 'Cybersecurity', desc: 'Defending your digital assets with proactive, intelligence-driven security.' },
+        { title: 'Software Development', desc: 'Full-stack engineering from web to mobile to custom platforms.' },
+        { title: 'Cloud & IT Solutions', desc: 'Scalable cloud architecture and reliable infrastructure management.' },
+        { title: 'AI & Automation', desc: 'Intelligent systems that learn, adapt, and scale with your business.' },
+        { title: 'Training & Education', desc: 'Hands-on programs bridging academic learning and industry practice.' },
+        { title: 'Research & Innovation', desc: 'Exploring the frontier of emerging technologies through applied research.' },
+        { title: 'Technology Consulting', desc: 'Strategic technology guidance to accelerate your digital transformation.' }
+      ],
+      researchSubtitle: 'From Idea to Publication — We Guide Your Research Journey with Ethics & Innovation.',
+      researchIntro: 'At Ethicbids Technologies, we provide professional support for research paper development, thesis writing, journal publications, conference submissions, and engineering projects.',
+      researchItems: [
+        { title: 'Final Year Project with Report & PPT & 2 Papers', sub: 'All-inclusive complete graduation package with double publication guarantee.' },
+        { title: 'Final Year Project with Report & PPT & 1 Paper', sub: 'The top-choice complete package for final year university students.' },
+        { title: 'Project + Research Paper', sub: 'Full project implementation combined with a publication manuscript.' },
+        { title: 'Final Year Project (Core)', sub: 'Complete engineering project implementation across your desired domain.' },
+        { title: 'Paper with Fresh Title (By Our Experts)', sub: 'We conceptualize an innovative domain title and draft the full paper.' },
+        { title: 'Paper with Your Title & Project Documents', sub: 'We formulate an academic paper based on your title and project files.' },
+        { title: 'Project Reports + Presentation PPT', sub: 'Complete documentation package and high-impact presentation deck.' },
+        { title: 'Project Reports (Only)', sub: 'Standard chapter-wise academic documentation for your project.' },
+        { title: 'Content Altering & Template Formatting', sub: 'Comprehensive text restructuring and target journal template styling.' },
+        { title: 'Plagiarism Reducing (Rewriting)', sub: 'Manual ethical paraphrasing to bring similarity below strict thresholds.' },
+        { title: 'Plagiarism Report Check', sub: 'Official comprehensive similarity report with highlighted matches.' },
+        { title: 'Template Only Formatting', sub: 'Manuscript alignment to target publisher format and styling guidelines.' },
+        { title: 'Copyright Support', sub: 'Documentation assistance for academic copyright and IP registration.' }
+      ],
+      vision: 'We believe the next generation of technology must be intelligent, ethical, secure, and accessible to everyone.',
+      mission: 'To deliver secure, responsible, and innovative digital solutions — while empowering students, businesses, and communities through technology education and research.',
+      founderQuote: 'Technology should empower people through innovation, responsibility, and security.',
+      phone: '+91 6383649726',
+      email: 'ethicbids@gmail.com',
+      github: 'ethicbids-tech',
+      instagram: 'ethicbids_official'
+    };
+
+    function showSectionStatus(elId, msg) {
+      const st = document.getElementById(elId);
+      if (!st) return;
+      st.className = 'form-status success';
+      st.textContent = msg;
+      setTimeout(() => { st.className = 'form-status'; }, 3000);
+    }
+
     // Website Content Form
     function populateContentForm() {
       const d = window.EthicBidsContent.get();
-      document.getElementById('heroBadge').value = d.hero?.badge || '';
-      document.getElementById('heroBtn1Input').value = d.hero?.btn1 || '';
-      document.getElementById('heroSubtitle').value = d.hero?.subtitle || '';
-      document.getElementById('aboutP1').value = d.about?.p1 || '';
-      document.getElementById('visionTextInput').value = d.vision?.vision || '';
-      document.getElementById('founderQuoteInput').value = d.vision?.founderQuote || '';
-      document.getElementById('contactPhoneInput').value = d.contact?.phone || '';
-      document.getElementById('contactEmailInput').value = d.contact?.email || '';
+      document.getElementById('heroBadge').value = d.hero?.badge || DEFAULT_SITE.heroBadge;
+      document.getElementById('heroBtn1Input').value = d.hero?.btn1 || DEFAULT_SITE.heroBtn1;
+      document.getElementById('heroSubtitle').value = d.hero?.subtitle || DEFAULT_SITE.heroSubtitle;
+      document.getElementById('aboutP1').value = d.about?.p1 || DEFAULT_SITE.aboutP1;
+      document.getElementById('aboutP2').value = d.about?.p2 || DEFAULT_SITE.aboutP2;
+
+      document.getElementById('whyDescInput').value = d.why?.desc || DEFAULT_SITE.whyDesc;
+      document.getElementById('whyCardsEditor').innerHTML = DEFAULT_SITE.whyCards.map((c, i) => {
+        const s = d.why?.cards?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">Card ${i + 1}</div>
+            <input type="text" class="form-input why-title-in" style="margin-bottom:6px;" value="${(s.title || c.title).replace(/"/g, '&quot;')}">
+            <input type="text" class="form-input why-desc-in" value="${(s.desc || c.desc).replace(/"/g, '&quot;')}">
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('servicesCardsEditor').innerHTML = DEFAULT_SITE.servicesCards.map((c, i) => {
+        const s = d.services?.cards?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">Service ${i + 1}</div>
+            <input type="text" class="form-input srv-title-in" style="margin-bottom:6px;" value="${(s.title || c.title).replace(/"/g, '&quot;')}">
+            <input type="text" class="form-input srv-desc-in" value="${(s.desc || c.desc).replace(/"/g, '&quot;')}">
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('researchSubtitle').value = d.research?.subtitle || DEFAULT_SITE.researchSubtitle;
+      document.getElementById('researchIntro').value = d.research?.intro || DEFAULT_SITE.researchIntro;
+      document.getElementById('researchItemsEditor').innerHTML = DEFAULT_SITE.researchItems.map((c, i) => {
+        const s = d.research?.items?.[i] || {};
+        return `
+          <div class="admin-subcard">
+            <div class="admin-subcard-title">#${i + 1} Service</div>
+            <input type="text" class="form-input res-title-in" style="margin-bottom:6px;" value="${(s.title || c.title).replace(/"/g, '&quot;')}">
+            <input type="text" class="form-input res-sub-in" value="${(s.sub || c.sub).replace(/"/g, '&quot;')}">
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('visionTextInput').value = d.vision?.vision || DEFAULT_SITE.vision;
+      document.getElementById('missionTextInput').value = d.vision?.mission || DEFAULT_SITE.mission;
+      document.getElementById('founderQuoteInput').value = d.vision?.founderQuote || DEFAULT_SITE.founderQuote;
+      document.getElementById('contactPhoneInput').value = d.contact?.phone || DEFAULT_SITE.phone;
+      document.getElementById('contactEmailInput').value = d.contact?.email || DEFAULT_SITE.email;
+      document.getElementById('contactGithubInput').value = d.contact?.github || DEFAULT_SITE.github;
+      document.getElementById('contactInstaInput').value = d.contact?.instagram || DEFAULT_SITE.instagram;
     }
+
+    document.getElementById('heroAboutForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const d = window.EthicBidsContent.get();
+      d.hero = { ...(d.hero || {}), badge: document.getElementById('heroBadge').value.trim(), btn1: document.getElementById('heroBtn1Input').value.trim(), subtitle: document.getElementById('heroSubtitle').value.trim() };
+      d.about = { ...(d.about || {}), p1: document.getElementById('aboutP1').value.trim(), p2: document.getElementById('aboutP2').value.trim() };
+      window.EthicBidsContent.save(d);
+      showSectionStatus('heroAboutStatus', 'Hero & About saved!');
+    });
+
+    document.getElementById('servicesMasterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const d = window.EthicBidsContent.get();
+      const wt = [...document.querySelectorAll('.why-title-in')];
+      const wd = [...document.querySelectorAll('.why-desc-in')];
+      d.why = { desc: document.getElementById('whyDescInput').value.trim(), cards: wt.map((t, i) => ({ title: t.value.trim(), desc: wd[i].value.trim() })) };
+      const st = [...document.querySelectorAll('.srv-title-in')];
+      const sd = [...document.querySelectorAll('.srv-desc-in')];
+      d.services = { cards: st.map((t, i) => ({ title: t.value.trim(), desc: sd[i].value.trim() })) };
+      window.EthicBidsContent.save(d);
+      showSectionStatus('servicesMasterStatus', 'Why Us & Services saved!');
+    });
+
+    document.getElementById('researchMasterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const d = window.EthicBidsContent.get();
+      const rt = [...document.querySelectorAll('.res-title-in')];
+      const rs = [...document.querySelectorAll('.res-sub-in')];
+      d.research = {
+        subtitle: document.getElementById('researchSubtitle').value.trim(),
+        intro: document.getElementById('researchIntro').value.trim(),
+        items: rt.map((t, i) => ({ title: t.value.trim(), sub: rs[i].value.trim() }))
+      };
+      window.EthicBidsContent.save(d);
+      showSectionStatus('researchMasterStatus', 'Research & Thesis saved!');
+    });
 
     document.getElementById('contentMasterForm').addEventListener('submit', e => {
       e.preventDefault();
       const d = window.EthicBidsContent.get();
-      d.hero = { ...(d.hero || {}), badge: document.getElementById('heroBadge').value.trim(), btn1: document.getElementById('heroBtn1Input').value.trim(), subtitle: document.getElementById('heroSubtitle').value.trim() };
-      d.about = { ...(d.about || {}), p1: document.getElementById('aboutP1').value.trim() };
-      d.vision = { ...(d.vision || {}), vision: document.getElementById('visionTextInput').value.trim(), founderQuote: document.getElementById('founderQuoteInput').value.trim() };
-      d.contact = { ...(d.contact || {}), phone: document.getElementById('contactPhoneInput').value.trim(), email: document.getElementById('contactEmailInput').value.trim() };
+      d.vision = {
+        ...(d.vision || {}),
+        vision: document.getElementById('visionTextInput').value.trim(),
+        mission: document.getElementById('missionTextInput').value.trim(),
+        founderQuote: document.getElementById('founderQuoteInput').value.trim()
+      };
+      d.contact = {
+        ...(d.contact || {}),
+        phone: document.getElementById('contactPhoneInput').value.trim(),
+        email: document.getElementById('contactEmailInput').value.trim(),
+        github: document.getElementById('contactGithubInput').value.trim(),
+        instagram: document.getElementById('contactInstaInput').value.trim()
+      };
       window.EthicBidsContent.save(d);
-      const st = document.getElementById('contentMasterStatus');
-      st.className = 'form-status success';
-      st.textContent = 'Website content saved!';
-      setTimeout(() => { st.className = 'form-status'; }, 3000);
+      showSectionStatus('contentMasterStatus', 'Vision & Contact saved!');
     });
 
     // Analytics & Dashboard
