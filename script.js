@@ -982,8 +982,9 @@ window.addEventListener('scroll', () => {
 
   function renderSessions() {
     const allSessions = window.EthicBidsSessions.getAll()
+      .filter(s => !s.status || s.status === 'Published')
       .slice()
-      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
 
     const filtered = activeFilter === 'all'
       ? allSessions
