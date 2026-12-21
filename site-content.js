@@ -103,6 +103,18 @@ window.EthicBidsContent = {
       }
     }
 
+    // 5b. Technologies Arsenal
+    if (Array.isArray(data.tech) && data.tech.length) {
+      const wrap = document.querySelector('#stack .tech-chips-wrap');
+      if (wrap) {
+        wrap.innerHTML = data.tech.map(t => {
+          const name = typeof t === 'string' ? t : (t.name || '');
+          const icon = typeof t === 'object' && t.icon ? t.icon : 'fas fa-microchip';
+          return `<div class="tech-chip"><i class="${this.esc(icon)}" aria-hidden="true"></i> ${this.esc(name)}</div>`;
+        }).join('');
+      }
+    }
+
     // 6. Vision, Mission & Founder
     if (data.vision) {
       const vText = document.getElementById('visionText');
