@@ -845,6 +845,12 @@ window.addEventListener('scroll', () => {
       .replace(/"/g, '&quot;');
   }
 
+  function getSessionImages(session) {
+    if (Array.isArray(session.images) && session.images.length) return session.images;
+    if (session.image) return [session.image];
+    return [];
+  }
+
   function openSessionModal(session) {
     if (!modal) return;
     const mediaEl = $('#sessionModalMedia');
@@ -855,13 +861,56 @@ window.addEventListener('scroll', () => {
     const titleEl = $('#sessionModalTitle');
     const descEl = $('#sessionModalDesc');
 
-    if (mediaEl) {
-      if (session.image) {
-        mediaEl.innerHTML = `<img src="${escapeHtml(session.image)}" alt="${escapeHtml(session.title)}">`;
-      } else {
-        mediaEl.innerHTML = `<div class="session-card-placeholder" style="padding:48px 0;"><i class="fas fa-chalkboard-user"></i></div>`;
+    const imgs = getSessionImages(session);
+    let currentIdx = 0;
+
+    function renderGallery() {
+      if (!mediaEl) return;
+      if (!imgs.length) {
+        mediaEl.innerHTML = `<div class="session-card-placeholder" style="padding:56px 0;"><i class="fas fa-chalkboard-user"></i></div>`;
+        return;
       }
+      const navHtml = imgs.length > 1 ? `
+        <button type="button" class="session-gallery-nav prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button>
+        <button type="button" class="session-gallery-nav next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>
+      ` : '';
+      const thumbsHtml = imgs.length > 1 ? `
+        <div class="session-gallery-thumbs">
+          ${imgs.map((src, i) => `
+            <button type="button" class="session-gallery-thumb ${i === currentIdx ? 'active' : ''}" data-thumb-idx="${i}" aria-label="View photo ${i + 1}">
+              <img src="${escapeHtml(src)}" alt="">
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      mediaEl.innerHTML = `
+        <div class="session-gallery-stage">
+          <img src="${escapeHtml(imgs[currentIdx])}" alt="${escapeHtml(session.title)}">
+          ${navHtml}
+        </div>
+        ${thumbsHtml}
+      `;
+
+      const prevBtn = $('.session-gallery-nav.prev', mediaEl);
+      const nextBtn = $('.session-gallery-nav.next', mediaEl);
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        currentIdx = (currentIdx - 1 + imgs.length) % imgs.length;
+        renderGallery();
+      });
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        currentIdx = (currentIdx + 1) % imgs.length;
+        renderGallery();
+      });
+      $$('.session-gallery-thumb', mediaEl).forEach(th => {
+        th.addEventListener('click', () => {
+          currentIdx = parseInt(th.dataset.thumbIdx, 10);
+          renderGallery();
+        });
+      });
     }
+
+    renderGallery();
     if (catEl) catEl.textContent = session.category || 'Session';
     if (dateEl) dateEl.textContent = formatDate(session.date);
     if (locEl) locEl.textContent = session.location || 'EthicsBids';
@@ -920,15 +969,21 @@ window.addEventListener('scroll', () => {
     }
 
     grid.innerHTML = filtered.map(session => {
-      const mediaHtml = session.image
-        ? `<img src="${escapeHtml(session.image)}" alt="${escapeHtml(session.title)}" loading="lazy">`
+      const imgs = getSessionImages(session);
+      const cover = imgs[0] || '';
+      const mediaHtml = cover
+        ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(session.title)}" loading="lazy">`
         : `<div class="session-card-placeholder"><i class="fas fa-chalkboard-user"></i></div>`;
+      const countBadge = imgs.length > 1
+        ? `<span class="session-photo-count"><i class="fas fa-images"></i> ${imgs.length}</span>`
+        : '';
 
       return `
         <article class="session-card glass-card" data-session-id="${escapeHtml(session.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHtml(session.title)}">
           <div class="session-card-media">
             ${mediaHtml}
             <span class="session-cat-badge">${escapeHtml(session.category || 'Session')}</span>
+            ${countBadge}
           </div>
           <div class="session-card-body">
             <div class="session-card-meta">

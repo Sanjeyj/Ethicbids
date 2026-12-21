@@ -17,7 +17,7 @@ window.DEFAULT_SESSIONS = [
     location: 'Chennai Institute of Technology',
     attendees: '180+ Students',
     description: 'An intensive full-day practical workshop covering network reconnaissance, OWASP Top 10 web vulnerabilities, penetration testing methodologies, and defensive security hardening.',
-    image: 'images/research-poster.jpg'
+    images: ['images/research-poster.jpg']
   },
   {
     id: 'sess-2',
@@ -27,7 +27,7 @@ window.DEFAULT_SESSIONS = [
     location: 'EthicsBids Innovation Lab',
     attendees: '120+ Developers',
     description: 'Deep-dive technical bootcamp on building production-ready AI applications, prompt engineering, retrieval-augmented generation (RAG), and ethical AI deployment.',
-    image: ''
+    images: []
   },
   {
     id: 'sess-3',
@@ -37,7 +37,7 @@ window.DEFAULT_SESSIONS = [
     location: 'Anna University — Regional Campus',
     attendees: '240+ Scholars',
     description: 'Interactive seminar guiding final-year students and PhD scholars from problem formulation and literature review to Scopus, IEEE, and Springer journal publication.',
-    image: ''
+    images: []
   }
 ];
 

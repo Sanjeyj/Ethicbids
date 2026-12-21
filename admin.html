@@ -199,36 +199,40 @@
       font-size: 0.8rem;
       color: var(--muted);
     }
-    .upload-preview {
+    .upload-preview-grid {
       margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+    }
+    .upload-thumb-item {
       position: relative;
-      display: none;
+      height: 82px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
     }
-    .upload-preview.visible {
-      display: block;
-    }
-    .upload-preview img {
+    .upload-thumb-item img {
       width: 100%;
-      max-height: 180px;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
     .upload-remove-btn {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 28px;
-      height: 28px;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: rgba(5, 5, 5, 0.85);
+      background: rgba(5, 5, 5, 0.88);
       color: #ff6b6b;
-      border: 1px solid rgba(255, 107, 107, 0.4);
+      border: 1px solid rgba(255, 107, 107, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 0.72rem;
       cursor: pointer;
     }
 
@@ -465,21 +469,21 @@
           </div>
 
           <div class="form-group">
-            <label>Session Photo / Poster</label>
+            <label>Session Photos / Posters (Multiple allowed)</label>
             <div class="upload-zone" id="uploadZone">
               <i class="fas fa-cloud-arrow-up"></i>
-              <p><strong>Click to upload</strong> or drag &amp; drop an image (PNG, JPG, WebP)</p>
-              <input type="file" id="sessionImageFile" accept="image/*" hidden>
+              <p><strong>Click to upload</strong> or drag &amp; drop multiple images (PNG, JPG, WebP)</p>
+              <input type="file" id="sessionImageFile" accept="image/*" multiple hidden>
             </div>
-            <div class="upload-preview" id="uploadPreview">
-              <img id="previewImg" src="" alt="Preview">
-              <button type="button" class="upload-remove-btn" id="removeImgBtn" title="Remove image">
-                <i class="fas fa-xmark"></i>
+            <div class="upload-preview-grid" id="uploadPreviewGrid"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <div class="input-wrap" style="flex:1;">
+                <i class="fas fa-link input-icon"></i>
+                <input type="url" id="sessionImageUrl" class="form-input" placeholder="Or paste an image URL (https://...)">
+              </div>
+              <button type="button" id="addImageUrlBtn" class="btn btn-ghost btn-sm" style="margin-top:0;white-space:nowrap;">
+                <i class="fas fa-plus"></i> Add URL
               </button>
-            </div>
-            <div class="input-wrap" style="margin-top:8px;">
-              <i class="fas fa-link input-icon"></i>
-              <input type="url" id="sessionImageUrl" class="form-input" placeholder="Or paste an image URL (https://...)">
             </div>
           </div>
 
@@ -550,20 +554,19 @@
 
     logoutBtn.addEventListener('click', () => setAuthenticated(false));
 
-    // Form & Image Handling
+    // Form & Multiple Images Handling
     const sessionForm = document.getElementById('sessionForm');
     const uploadZone = document.getElementById('uploadZone');
     const fileInput = document.getElementById('sessionImageFile');
-    const uploadPreview = document.getElementById('uploadPreview');
-    const previewImg = document.getElementById('previewImg');
-    const removeImgBtn = document.getElementById('removeImgBtn');
+    const uploadPreviewGrid = document.getElementById('uploadPreviewGrid');
     const imageUrlInput = document.getElementById('sessionImageUrl');
+    const addImageUrlBtn = document.getElementById('addImageUrlBtn');
     const adminStatus = document.getElementById('adminStatus');
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     const formHeading = document.getElementById('formHeading');
     const saveBtnText = document.getElementById('saveBtnText');
 
-    let uploadedDataUrl = '';
+    let sessionImages = [];
 
     function showStatus(msg, type = 'success') {
       adminStatus.className = 'form-status ' + type;
@@ -571,14 +574,27 @@
       setTimeout(() => { adminStatus.className = 'form-status'; }, 3500);
     }
 
-    function setPreview(src) {
-      if (src) {
-        previewImg.src = src;
-        uploadPreview.classList.add('visible');
-      } else {
-        previewImg.src = '';
-        uploadPreview.classList.remove('visible');
+    function renderImagePreviews() {
+      if (!sessionImages.length) {
+        uploadPreviewGrid.innerHTML = '';
+        return;
       }
+      uploadPreviewGrid.innerHTML = sessionImages.map((src, idx) => `
+        <div class="upload-thumb-item">
+          <img src="${src}" alt="Session image ${idx + 1}">
+          <button type="button" class="upload-remove-btn" data-remove-img="${idx}" title="Remove image">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+
+      uploadPreviewGrid.querySelectorAll('[data-remove-img]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.removeImg, 10);
+          sessionImages.splice(idx, 1);
+          renderImagePreviews();
+        });
+      });
     }
 
     function compressImage(file) {
@@ -587,14 +603,14 @@
         reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 900;
+            const maxW = 800;
             const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.8));
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -604,15 +620,19 @@
       });
     }
 
-    async function handleFile(file) {
-      if (!file || !file.type.startsWith('image/')) return;
-      try {
-        uploadedDataUrl = await compressImage(file);
-        imageUrlInput.value = '';
-        setPreview(uploadedDataUrl);
-      } catch (err) {
-        showStatus('Could not process image file.', 'error');
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImage(file);
+          sessionImages.push(dataUrl);
+        } catch (err) {
+          showStatus('Could not process one of the images.', 'error');
+        }
       }
+      fileInput.value = '';
+      renderImagePreviews();
     }
 
     uploadZone.addEventListener('click', () => fileInput.click());
@@ -621,31 +641,24 @@
     uploadZone.addEventListener('drop', e => {
       e.preventDefault();
       uploadZone.classList.remove('dragover');
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener('change', () => {
-      if (fileInput.files[0]) handleFile(fileInput.files[0]);
+      if (fileInput.files.length) handleFiles(fileInput.files);
     });
-    removeImgBtn.addEventListener('click', () => {
-      uploadedDataUrl = '';
-      fileInput.value = '';
+    addImageUrlBtn.addEventListener('click', () => {
+      const url = imageUrlInput.value.trim();
+      if (!url) return;
+      sessionImages.push(url);
       imageUrlInput.value = '';
-      setPreview('');
-    });
-    imageUrlInput.addEventListener('input', () => {
-      if (imageUrlInput.value.trim()) {
-        uploadedDataUrl = '';
-        setPreview(imageUrlInput.value.trim());
-      } else if (!uploadedDataUrl) {
-        setPreview('');
-      }
+      renderImagePreviews();
     });
 
     function resetForm() {
       sessionForm.reset();
       document.getElementById('sessionId').value = '';
-      uploadedDataUrl = '';
-      setPreview('');
+      sessionImages = [];
+      renderImagePreviews();
       cancelEditBtn.style.display = 'none';
       formHeading.textContent = 'Post New Session';
       saveBtnText.textContent = 'Publish Session';
@@ -655,9 +668,14 @@
 
     sessionForm.addEventListener('submit', e => {
       e.preventDefault();
+      const pendingUrl = imageUrlInput.value.trim();
+      if (pendingUrl) {
+        sessionImages.push(pendingUrl);
+        imageUrlInput.value = '';
+      }
+
       const id = document.getElementById('sessionId').value;
       const sessions = window.EthicBidsSessions.getAll();
-      const finalImage = uploadedDataUrl || imageUrlInput.value.trim();
 
       const item = {
         id: id || ('sess-' + Date.now()),
@@ -667,7 +685,7 @@
         location: document.getElementById('sessionLocation').value.trim(),
         attendees: document.getElementById('sessionAttendees').value.trim(),
         description: document.getElementById('sessionDesc').value.trim(),
-        image: finalImage
+        images: [...sessionImages]
       };
 
       if (id) {
@@ -699,10 +717,13 @@
         return;
       }
 
-      list.innerHTML = sessions.map(s => `
+      list.innerHTML = sessions.map(s => {
+        const imgs = Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []);
+        const cover = imgs[0] || '';
+        return `
         <div class="admin-item">
           <div class="admin-item-thumb">
-            ${s.image ? `<img src="${s.image}" alt="">` : '<i class="fas fa-chalkboard-user"></i>'}
+            ${cover ? `<img src="${cover}" alt="">` : '<i class="fas fa-chalkboard-user"></i>'}
           </div>
           <div class="admin-item-info">
             <h3>${s.title}</h3>
@@ -710,6 +731,7 @@
               <span>${s.category}</span>
               <span>• ${s.date || 'No date'}</span>
               ${s.location ? `<span>• ${s.location}</span>` : ''}
+              <span>• ${imgs.length} photo${imgs.length === 1 ? '' : 's'}</span>
             </div>
           </div>
           <div class="admin-item-actions">
@@ -717,7 +739,8 @@
             <button type="button" class="icon-btn danger" data-delete="${s.id}" title="Delete"><i class="fas fa-trash"></i></button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       list.querySelectorAll('[data-edit]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -730,14 +753,9 @@
           document.getElementById('sessionLocation').value = s.location || '';
           document.getElementById('sessionAttendees').value = s.attendees || '';
           document.getElementById('sessionDesc').value = s.description;
-          if (s.image && s.image.startsWith('data:')) {
-            uploadedDataUrl = s.image;
-            imageUrlInput.value = '';
-          } else {
-            uploadedDataUrl = '';
-            imageUrlInput.value = s.image || '';
-          }
-          setPreview(s.image || '');
+          sessionImages = Array.isArray(s.images) ? [...s.images] : (s.image ? [s.image] : []);
+          imageUrlInput.value = '';
+          renderImagePreviews();
           formHeading.textContent = 'Edit Session';
           saveBtnText.textContent = 'Save Changes';
           cancelEditBtn.style.display = 'inline-flex';
