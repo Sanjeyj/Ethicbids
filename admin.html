@@ -1075,8 +1075,6 @@
       }
     }
 
-    if (sessionStorage.getItem(AUTH_KEY) === '1') setAuthenticated(true);
-
     loginForm.addEventListener('submit', e => {
       e.preventDefault();
       if (document.getElementById('adminPasscode').value.trim() === ADMIN_PASSCODE) {
@@ -1450,6 +1448,8 @@
       populateContentForm();
       renderAnalyticsAndDash();
     }
+
+    if (sessionStorage.getItem(AUTH_KEY) === '1') setAuthenticated(true);
   </script>
 </body>
 
